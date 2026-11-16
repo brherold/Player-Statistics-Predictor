@@ -449,89 +449,91 @@
             <th class="sortable" onclick="sortTable(2)">GS</th>
             <th class="sortable" onclick="sortTable(3)">GP</th>
             <th class="sortable" onclick="sortTable(4)">Min</th>
-            <th class="sortable" onclick="sortTable(5)" title="Offensive Box-RAPM: An estimate of a player's offensive impact per 100 possessions above league average.">Off</th>
+            <th class="sortable" onclick="sortTable(5)" title="Offensive Box-RAPM (sORAPM): An estimate of a player's offensive impact per 100 possessions above league average (possession-shrunk).">Off</th>
 
-            <th class="sortable" onclick="sortTable(6)" title="Defensive Box-RAPM: An estimate of a player's defensive impact per 100 possessions above league average.">Def</th>
+            <th class="sortable" onclick="sortTable(6)" title="Defensive Box-RAPM (sDRAPM): An estimate of a player's defensive impact per 100 possessions above league average (possession-shrunk).">Def</th>
 
-            <th class="sortable" onclick="sortTable(7)" title="Box-RAPM: An estimate of a player's overall impact per 100 possessions above league average.">bRAPM</th>
+            <th class="sortable" onclick="sortTable(7)" title="Box-RAPM (sRAPM): An estimate of a player's overall impact per 100 possessions above league average (possession-shrunk).">bRAPM</th>
+
+            <th class="sortable" onclick="sortTable(8)" title="Value Over Replacement Player (VORP): An estimate of a player's total accumulated impact above replacement level, calculated from bRAPM, minutes per game, and games played.">VORP</th>
             
-            <th class="sortable" onclick="sortTable(8)" title="PTS per 56 Possessions">PTS / 56</th>
-            <th class="sortable" onclick="sortTable(9)"
+            <th class="sortable" onclick="sortTable(9)" title="PTS per 56 Possessions">PTS / 56</th>
+            <th class="sortable" onclick="sortTable(10)"
                 title="True Shooting Percentage: A measure of shooting efficiency that accounts for field goals, three-point field goals, and free throws.">
                 TS%
             </th>
 
-            <th class="sortable" onclick="sortTable(10)"
+            <th class="sortable" onclick="sortTable(11)"
                 title="Two-Point Field Goal Percentage">
                 2P%
             </th>            
 
-            <th class="sortable" onclick="sortTable(11)"
+            <th class="sortable" onclick="sortTable(12)"
                 title="Three-Point Attempt Rate: The percentage of a player’s field goal attempts that come from three-point range.">
                 3PAr
             </th>
 
-            <th class="sortable" onclick="sortTable(12)"
+            <th class="sortable" onclick="sortTable(13)"
                 title="Three-Point Field Goal Percentage">
                 3P%
             </th>
 
-            <th class="sortable" onclick="sortTable(13)"
+            <th class="sortable" onclick="sortTable(14)"
                 title="Free Throw Rate: The number of free throw attempts per field goal attempt.">
                 FTr
             </th>
 
-            <th class="sortable" onclick="sortTable(14)"
+            <th class="sortable" onclick="sortTable(15)"
                 title="Free Throw Percentage">
                 FT%
             </th>
 
-            <th class="sortable" onclick="sortTable(15)"
+            <th class="sortable" onclick="sortTable(16)"
                 title="Offensive Rebound Percentage: The percentage of available offensive rebounds a player grabs while on the floor.">
                 ORB%
             </th>
 
-            <th class="sortable" onclick="sortTable(16)"
+            <th class="sortable" onclick="sortTable(17)"
                 title="Defensive Rebound Percentage: The percentage of available defensive rebounds a player grabs while on the floor.">
                 DRB%
             </th>
 
-            <th class="sortable" onclick="sortTable(17)"
+            <th class="sortable" onclick="sortTable(18)"
                 title="Total Rebound Percentage: The percentage of available rebounds a player grabs while on the floor.">
                 TRB%
             </th>            
 
-            <th class="sortable" onclick="sortTable(18)"
+            <th class="sortable" onclick="sortTable(19)"
                 title="Assist Percentage: The percentage of teammate field goals a player assisted while on the floor.">
                 AST%
             </th>
           
-            <th class="sortable" onclick="sortTable(19)"
+            <th class="sortable" onclick="sortTable(20)"
                 title="Turnover Percentage: The percentage of a player’s possessions that end in a turnover.">
                 TOV%
             </th>
 
-            <th class="sortable" onclick="sortTable(20)"
+            <th class="sortable" onclick="sortTable(21)"
                 title="Steal Percentage: The percentage of opponent possessions that end in a steal by the player while on the floor.">
                 STL%
             </th>
 
-            <th class="sortable" onclick="sortTable(21)"
+            <th class="sortable" onclick="sortTable(22)"
                 title="Block Percentage: The percentage of opponent two-point field goal attempts blocked by the player while on the floor.">
                 BLK%
             </th>  
 
-            <th class="sortable" onclick="sortTable(22)"
+            <th class="sortable" onclick="sortTable(23)"
                 title="Personal Fouls per 56 Possessions: The number of personal fouls committed per 56 possessions.">
                 PF/56
             </th>
 
-            <th class="sortable" onclick="sortTable(23)"
+            <th class="sortable" onclick="sortTable(24)"
                 title="Opponent Effective Field Goal Percentage: The effective field goal percentage allowed by the player.">
                 OeFG%
             </th>
 
-            <th class="sortable" onclick="sortTable(24)"
+            <th class="sortable" onclick="sortTable(25)"
                 title="Usage Percentage: The percentage of team plays used by a player while on the floor.">
                 USG%
             </th>
@@ -549,16 +551,21 @@
               <td>{{ player.Min }}</td>
 
               <td>
-                <div>{{ player.Off.value }}</div>
+                <div>{{ "-" if player.Off.value in ["-", None, ""] else "%.1f"|format(player.Off.value|float) }}</div>
                 <div class="percentile" style="color: {{ player.Off.color }};">{{ player.Off.percentile }}</div>
               </td>
               <td>
-                <div>{{ player.Def.value }}</div>
+                <div>{{ "-" if player.Def.value in ["-", None, ""] else "%.1f"|format(player.Def.value|float) }}</div>
                 <div class="percentile" style="color: {{ player.Def.color }};">{{ player.Def.percentile }}</div>
               </td>
               <td>
-                <div>{{ player.bRAPM.value }}</div>
+                <div>{{ "-" if player.bRAPM.value in ["-", None, ""] else "%.1f"|format(player.bRAPM.value|float) }}</div>
                 <div class="percentile" style="color: {{ player.bRAPM.color }};">{{ player.bRAPM.percentile }}</div>
+              </td>
+              <td>
+                <div style="color: {{ player.VORP.color if player.VORP.color is defined else '#e0e0e0' }}; font-weight: bold;">
+                  {{ "-" if (player.VORP.value if player.VORP.value is defined else player.VORP) in ["-", None, ""] else "%.1f"|format((player.VORP.value if player.VORP.value is defined else player.VORP)|float) }}
+                </div>
               </td>
               
               <td>

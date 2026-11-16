@@ -1,9 +1,10 @@
 #DONT USE .44 when calculating possessions or true shooting USE .48 (similar to KenPom .475)
 import os
+import sys
 import joblib
 from bs4 import BeautifulSoup
 import requests
-from .predictbRAPM import predict_brapm_dict
+from .predictbRAPM import predict_team_shrunk_brapm_dict, predict_brapm_dict
 from tabulate import tabulate
 from .StatDistributionGetter import *
 import numpy as np
@@ -12,14 +13,29 @@ CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, "..", ".."))
 CACHE_FILE = os.path.join(PROJECT_ROOT, "models", "cached_distributions.joblib")
 
-player_df = "DataCSVS/50-51-52-53-player-bRAPM.csv"
-player_column_stats = ['Primary_Position','PTS', 'O_eFG_P', 'bORAPM', 'bDRAPM', 'bRAPM', 'TS', 
-         '_3PAr', 'FTr', 'ORB_P', 'DRB_P', 'TRB_P', 'AST_P', 'STL_P', 
-         'BLK_P', 'TO_P', 'USG_P', '_2P_P', '_3P_P', 'FT_P', 'PF_per_56']
+LOCAL_PLAYER_BRAPM_CSV = os.path.join(PROJECT_ROOT, "DataCSVS", "player_features_with_brapm.csv")
+if os.path.exists(LOCAL_PLAYER_BRAPM_CSV):
+    player_df = LOCAL_PLAYER_BRAPM_CSV
+else:
+    player_df = os.path.join(PROJECT_ROOT, "DataCSVS", "50-51-52-53-player-bRAPM.csv")
 
-team_df = "DataCSVS/50-51-52-53-team_avg.csv"
-team_column_stats = ['eFG_P', 'FT_P', '_2P_P', '_3P_P','Pace', '_3PAr','FTr', 'TO_P', 'ORB_P', 'DRB_P', 
-         'Pace', 'PITP%','ORtg', 'NetRtg']
+player_column_stats = [
+    'Primary_Position', 'PTS', 'O_eFG_P', 
+    'sORAPM', 'sDRAPM', 'sRAPM', 
+    'bORAPM', 'bDRAPM', 'bRAPM', 
+    'TS', '_3PAr', 'FTr', 'ORB_P', 'DRB_P', 'TRB_P', 
+    'AST_P', 'STL_P', 'BLK_P', 'TO_P', 'USG_P', 
+    '_2P_P', '_3P_P', 'FT_P', 'PF_per_56'
+]
+
+team_df = os.path.join(PROJECT_ROOT, "DataCSVS", "50-51-52-53-team_avg.csv")
+if not os.path.exists(team_df):
+    team_df = os.path.join(PROJECT_ROOT, "DataCSVS", "50-51-52-53-teamAvg.csv")
+
+team_column_stats = [
+    'eFG_P', 'FT_P', '_2P_P', '_3P_P', 'Pace', '_3PAr', 'FTr', 'TO_P', 'ORB_P', 'DRB_P', 
+    'PITP%', 'ORtg', 'NetRtg'
+]
 
 if os.path.exists(CACHE_FILE):
     _cached_bundle = joblib.load(CACHE_FILE)
@@ -57,6 +73,33 @@ def percentile_to_rgb(percentile):
     else:
         # Interpolate from gray (70,70,75) to bright green (0,200,100)
         t = (p - 50) / 50
+        r = int(70 + (0 - 70) * t)
+        g = int(70 + (200 - 70) * t)
+        b = int(75 + (100 - 75) * t)
+
+    return f'rgb({r},{g},{b})'
+
+# VORP Color Range (Option 1: <= -1.0 Bright Red -> +1.2 Gray Neutral -> >= +6.0 Bright Green)
+def vorp_to_rgb(vorp, min_val=-1.0, mid_val=1.2, max_val=6.0):
+    try:
+        val = float(vorp)
+    except (ValueError, TypeError):
+        return 'rgb(70,70,75)'
+
+    if np.isnan(val):
+        return 'rgb(70,70,75)'
+
+    if val <= mid_val:
+        # Interpolate from bright red (255, 50, 50) to gray (70, 70, 75)
+        clipped = max(min_val, val)
+        t = (clipped - min_val) / (mid_val - min_val) if mid_val != min_val else 1.0
+        r = int(255 + (70 - 255) * t)
+        g = int(50 + (70 - 50) * t)
+        b = int(50 + (75 - 50) * t)
+    else:
+        # Interpolate from gray (70, 70, 75) to bright green (0, 200, 100)
+        clipped = min(max_val, val)
+        t = (clipped - mid_val) / (max_val - mid_val) if max_val != mid_val else 1.0
         r = int(70 + (0 - 70) * t)
         g = int(70 + (200 - 70) * t)
         b = int(75 + (100 - 75) * t)
@@ -388,7 +431,7 @@ def get_team_player_stats(team_stat_html):
     player_stats_result = []
     #####
     
-    brapm_preds = predict_brapm_dict(soup)
+    brapm_preds = predict_team_shrunk_brapm_dict(soup)
 
     for player in player_stats:
    
@@ -525,12 +568,13 @@ def get_team_player_stats(team_stat_html):
 
         max_Position = max(weights, key=weights.get)
 
-        # Get bRAPM predictions for player
+        # Get shrunk bRAPM predictions for player
         pid_int = int(player_id) if player_id and str(player_id).isdigit() else None
-        brapm_data = brapm_preds.get(pid_int) or brapm_preds.get(player_name, {})
-        player_bORAPM = brapm_data.get("bORAPM", 0.0)
-        player_bDRAPM = brapm_data.get("bDRAPM", 0.0)
-        player_bRAPM = brapm_data.get("bRAPM", 0.0)
+        brapm_data = brapm_preds.get(pid_int) or brapm_preds.get(str(player_id)) or brapm_preds.get(player_name, {})
+        player_sORAPM = round(float(brapm_data.get("sORAPM", brapm_data.get("bORAPM", 0.0))), 1)
+        player_sDRAPM = round(float(brapm_data.get("sDRAPM", brapm_data.get("bDRAPM", 0.0))), 1)
+        player_sRAPM = round(float(brapm_data.get("sRAPM", brapm_data.get("bRAPM", 0.0))), 1)
+        player_VORP = round(float(brapm_data.get("VORP", 0.0)), 1)
 
         #Advanced Statistics
         player_TS = round((player_PTS) / (2 *(player_FG_A + .44 * player_FT_A)), 3) if (player_FG_A + .44 * player_FT_A) != 0 else " - "
@@ -565,6 +609,15 @@ def get_team_player_stats(team_stat_html):
         player_PTS_per56 = round(float(player_PTS / player_Poss) * 56,1)
         player_PF_per56 = round(float(player_PF / player_Poss) * 56, 1) if player_Poss != 0 else 0.0
 
+        # Percentiles for shrunk bRAPM stats
+        sorapm_dist = player_distributions.get((max_Position, "sORAPM")) or player_distributions.get((max_Position, "bORAPM"), [])
+        sdrapm_dist = player_distributions.get((max_Position, "sDRAPM")) or player_distributions.get((max_Position, "bDRAPM"), [])
+        srapm_dist = player_distributions.get((max_Position, "sRAPM")) or player_distributions.get((max_Position, "bRAPM"), [])
+
+        sorapm_pct = get_percentile(player_sORAPM, sorapm_dist)
+        sdrapm_pct = get_percentile(player_sDRAPM, sdrapm_dist)
+        srapm_pct = get_percentile(player_sRAPM, srapm_dist)
+
         player_dic = {}   
         player_dic["Name"] = player_name
         player_dic["playerID"] = player_id
@@ -572,9 +625,13 @@ def get_team_player_stats(team_stat_html):
         player_dic["GS"] = player_GS
         player_dic["GP"] = player_GP
         player_dic["Min"] = player_Min
-        player_dic["Off"] = {"value": player_bORAPM, "percentile": get_percentile(player_bORAPM, player_distributions[(max_Position, "bORAPM")]), "color": percentile_to_rgb(get_percentile(player_bORAPM, player_distributions[(max_Position, "bORAPM")]))}
-        player_dic["Def"] = {"value": player_bDRAPM, "percentile": get_percentile(player_bDRAPM, player_distributions[(max_Position, "bDRAPM")]), "color": percentile_to_rgb(get_percentile(player_bDRAPM, player_distributions[(max_Position, "bDRAPM")]))}
-        player_dic["bRAPM"] = {"value": player_bRAPM, "percentile": get_percentile(player_bRAPM, player_distributions[(max_Position, "bRAPM")]), "color": percentile_to_rgb(get_percentile(player_bRAPM, player_distributions[(max_Position, "bRAPM")]))}
+        player_dic["Off"] = {"value": player_sORAPM, "percentile": sorapm_pct, "color": percentile_to_rgb(sorapm_pct)}
+        player_dic["Def"] = {"value": player_sDRAPM, "percentile": sdrapm_pct, "color": percentile_to_rgb(sdrapm_pct)}
+        player_dic["bRAPM"] = {"value": player_sRAPM, "percentile": srapm_pct, "color": percentile_to_rgb(srapm_pct)}
+        player_dic["VORP"] = {"value": player_VORP, "color": vorp_to_rgb(player_VORP)}
+        player_dic["sORAPM"] = player_dic["Off"]
+        player_dic["sDRAPM"] = player_dic["Def"]
+        player_dic["sRAPM"] = player_dic["bRAPM"]
         player_dic["bORAPM"] = player_dic["Off"]
         player_dic["bDRAPM"] = player_dic["Def"]
         player_dic["OPM"] = player_dic["Off"]
