@@ -1,25 +1,21 @@
 #!/usr/bin/env python3
 """
-BRAPM V4 Predictor with Decoupled Offense/Defense & Possession Shrinkage.
-Predicts pure per-100 rate stats and possession-shrunk ratings matching xPTS-xRAPM.
-Zero external database queries required at inference time.
+BRAPM V6 Predictor (Portable / Team-Independent Player Impact).
+Uses player_<stat> + delta_<stat>_vs_rest + diff_vs_team_avg_per_100
+(omitting raw rest_<stat> and team_pm_per_100) so teammates do not drag down
+or artificially inflate a player's individual rating.
+Standalone: zero external database queries or sibling predictor imports required.
 """
 
 import sys
 import os
 import re
-import time
 import pickle
 import argparse
 import numpy as np
 import pandas as pd
 from bs4 import BeautifulSoup
 from pathlib import Path
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.impute import SimpleImputer
-from sklearn.linear_model import Ridge
-from sklearn.ensemble import HistGradientBoostingRegressor
 
 if sys.stdout and hasattr(sys.stdout, 'reconfigure'):
     try:
@@ -34,7 +30,7 @@ if sys.stderr and hasattr(sys.stderr, 'reconfigure'):
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent.parent
-DEFAULT_MODEL_PATH = str(PROJECT_ROOT / "bRAPM_Model" / "brapm_models.pkl")
+DEFAULT_MODEL_PATH = str(PROJECT_ROOT / "bRAPM_Model" / "brapm_models_v6.pkl")
 DEFAULT_HTML_PATH = str(SCRIPT_DIR / "533-2053.htm")
 DEFAULT_K_SHRINK = 150.0
 
@@ -78,10 +74,9 @@ def load_model_bundle(model_path: str = None):
         candidates = [
             path,
             DEFAULT_MODEL_PATH,
-            str(PROJECT_ROOT / "bRAPM_Model" / "brapm_models.pkl"),
-            str(PROJECT_ROOT / "bRAPM_Model" / "brapm_models_v4.pkl"),
-            str(PROJECT_ROOT / "models" / "brapm_models.pkl"),
-            str(PROJECT_ROOT / "models" / "brapm_models_v4.pkl"),
+            str(PROJECT_ROOT / "bRAPM_Model" / "brapm_models_v6.pkl"),
+            str(PROJECT_ROOT / "models" / "brapm_models_v6.pkl"),
+            str(SCRIPT_DIR / "models" / "brapm_models_v6.pkl"),
         ]
         for c in candidates:
             if c and os.path.exists(c):
@@ -89,7 +84,7 @@ def load_model_bundle(model_path: str = None):
                 break
 
     if not os.path.exists(path):
-        raise FileNotFoundError(f"BRAPM V4 model file not found at: {path}")
+        raise FileNotFoundError(f"BRAPM V6 model file not found at: {path}")
 
     with open(path, 'rb') as f:
         bundle = ModelUnpickler(f).load()
@@ -105,23 +100,23 @@ def parse_tooltip_floats(text: str) -> dict:
     if not text:
         return res
     patterns = [
-        (r'FG\s*([\d\.]+)%', 'FG_pct_tip'),
-        (r'2P\s*([\d\.]+)%', '2P_pct_tip'),
-        (r'3P\s*([\d\.]+)%', '3P_pct_tip'),
-        (r'FT\s*([\d\.]+)%', 'FT_pct_tip'),
-        (r'eFGP\s*([\d\.]+)%', 'eFGP_tip'),
-        (r'PPP\s*([\d\.]+)', 'PPP_tip'),
-        (r'DIST\s*([\d\.]+)', 'DIST_tip'),
-        (r'OFG\s*([\d\.]+)%', 'OFG_pct_tip'),
-        (r'O2P\s*([\d\.]+)%', 'O2P_pct_tip'),
-        (r'O3P\s*([\d\.]+)%', 'O3P_pct_tip'),
-        (r'OeFGP\s*([\d\.]+)%', 'OeFGP_pct_tip'),
-        (r'ODIST\s*([\d\.]+)', 'ODIST_tip'),
-        (r'PG\s*([\d\.]+)', 'PG_min'),
-        (r'SG\s*([\d\.]+)', 'SG_min'),
-        (r'SF\s*([\d\.]+)', 'SF_min'),
-        (r'PF\s*([\d\.]+)', 'PF_min'),
-        (r'C\s*([\d\.]+)', 'C_min'),
+        (r'\bFG\s*([\d\.]+)%', 'FG_pct_tip'),
+        (r'\b2P\s*([\d\.]+)%', '2P_pct_tip'),
+        (r'\b3P\s*([\d\.]+)%', '3P_pct_tip'),
+        (r'\bFT\s*([\d\.]+)%', 'FT_pct_tip'),
+        (r'\beFGP\s*([\d\.]+)%', 'eFGP_tip'),
+        (r'\bPPP\s*([\d\.]+)', 'PPP_tip'),
+        (r'\bDIST\s*([\d\.]+)', 'DIST_tip'),
+        (r'\bOFG\s*([\d\.]+)%', 'OFG_pct_tip'),
+        (r'\bO2P\s*([\d\.]+)%', 'O2P_pct_tip'),
+        (r'\bO3P\s*([\d\.]+)%', 'O3P_pct_tip'),
+        (r'\bOeFGP\s*([\d\.]+)%', 'OeFGP_pct_tip'),
+        (r'\bODIST\s*([\d\.]+)', 'ODIST_tip'),
+        (r'\bPG\s*([\d\.]+)', 'PG_min'),
+        (r'\bSG\s*([\d\.]+)', 'SG_min'),
+        (r'\bSF\s*([\d\.]+)', 'SF_min'),
+        (r'\bPF\s*([\d\.]+)', 'PF_min'),
+        (r'\bC\s*([\d\.]+)', 'C_min'),
     ]
     for pat, key in patterns:
         m = re.search(pat, text)
@@ -190,17 +185,19 @@ def parse_hardwood_team_html(html_path_or_content):
             header_row = [c.get_text().strip() for c in th_cells]
             continue
 
-        td_cells = r.find_all('td')
-        if not td_cells:
+        row_cells = r.find_all(['td', 'th'])
+        if not row_cells:
             continue
 
-        first_txt = td_cells[0].get_text().strip()
-        if first_txt.lower() == 'total':
-            total_row = td_cells
-        elif first_txt.lower() == 'opponent':
-            opp_row = td_cells
-        elif first_txt and not first_txt.startswith('Team Leader'):
-            data_rows.append(td_cells)
+        first_txt = row_cells[0].get_text().strip()
+        first_low = first_txt.lower()
+        if first_low in ('total', 'totals', 'team total', 'team totals'):
+            total_row = row_cells
+        elif first_low in ('opponent', 'opponents'):
+            if opp_row is None:
+                opp_row = row_cells
+        elif first_txt and not first_txt.startswith('Team Leader') and r.find_all('td'):
+            data_rows.append(row_cells)
 
     if not header_row:
         first_row_cells = rows[0].find_all(['td', 'th'])
@@ -231,8 +228,7 @@ def parse_hardwood_team_html(html_path_or_content):
                     p_dict[col] = val_str
 
             if tip:
-                tips_data = parse_tooltip_floats(tip)
-                p_dict.update(tips_data)
+                p_dict.update(parse_tooltip_floats(tip))
 
         players.append(p_dict)
 
@@ -270,7 +266,6 @@ def engineer_features(df_raw: pd.DataFrame, team_total: dict, opp_total: dict) -
     team_3pa = float(team_total.get('3PA', df['3PA'].sum() if '3PA' in df.columns else 22.0))
     team_3pm = float(team_total.get('3PM', df['3PM'].sum() if '3PM' in df.columns else 8.0))
     team_fta = float(team_total.get('FTA', df['FTA'].sum() if 'FTA' in df.columns else 18.0))
-    team_pts = float(team_total.get('Pts', df['Pts'].sum() if 'Pts' in df.columns else 80.0))
     team_to  = float(team_total.get('TO', df['TO'].sum() if 'TO' in df.columns else 12.0))
     team_off = float(team_total.get('Off', df['Off'].sum() if 'Off' in df.columns else 9.0))
     team_def = float(team_total.get('Def', df['Def'].sum() if 'Def' in df.columns else 25.0))
@@ -281,7 +276,6 @@ def engineer_features(df_raw: pd.DataFrame, team_total: dict, opp_total: dict) -
     opp_fgm = float(opp_total.get('FGM', team_fgm))
     opp_3pa = float(opp_total.get('3PA', team_3pa))
     opp_3pm = float(opp_total.get('3PM', team_3pm))
-    opp_fta = float(opp_total.get('FTA', team_fta))
     opp_off = float(opp_total.get('Off', team_off))
     opp_def = float(opp_total.get('Def', team_def))
     opp_reb = float(opp_total.get('Reb', team_reb))
@@ -347,7 +341,6 @@ def engineer_features(df_raw: pd.DataFrame, team_total: dict, opp_total: dict) -
     pos_estimates = []
     pg_fracs, sg_fracs, sf_fracs, pf_fracs, c_fracs = [], [], [], [], []
     for _, row in df.iterrows():
-        p_min = max(0.1, float(row['Min']))
         p_pg = row.get('PG_min', 0.0)
         p_sg = row.get('SG_min', 0.0)
         p_sf = row.get('SF_min', 0.0)
@@ -396,22 +389,57 @@ def engineer_features(df_raw: pd.DataFrame, team_total: dict, opp_total: dict) -
         stable_3ps.append(s_pct)
     df['stable_3P_pct'] = stable_3ps
 
-    # 8. Shot Diet & Composites
+    # 8. Shot Diet & Composites (aligned 1:1 with training pipeline; 100% HTML-only)
     df['DIST'] = df.get('DIST_tip', df.get('DIST', 10.0))
     df['rim_pressure'] = df['PITP_per_100'] * df['FTr']
-    df['playmaking_ratio'] = (df['AST_P'] / (df['TO_P'] + 0.5)) * (df['USG_P'] / 20.0)
-    df['def_disruption'] = (df['STL_P'] * 1.5 + df['BLK_P'] * 1.2) * (100.0 - df['OeFGP_pct']) / 100.0
-    df['rim_anchor_score'] = (df['BLK_P'] * 1.8 + df['DRB_P'] * 0.8) * df['C_frac']
-    df['perimeter_creator_score'] = (df['AST_P'] * 0.6 + df['USG_P'] * 0.4) * (df['PG_frac'] + df['SG_frac'])
-    df['AST_TO_ratio'] = (df['AST_P'] / df['TO_P'].replace(0, 1.0)).clip(0, 10.0)
+    df['playmaking_ratio'] = (df['AST_per_100'] / (df['TO_per_100'] + 0.5)) * (df['USG_P'] / 20.0)
+    df['def_disruption'] = (df['STL_per_100'] * 1.5 + df['BLK_per_100'] * 1.2) * (100.0 - df['OeFGP_pct']) / 100.0
+    df['rim_anchor_score'] = df['BLK_P'] * df['DRB_P'] * df['C_frac']
+    df['perimeter_creator_score'] = df['AST_P'] * (df['USG_P'] / 100.0) * (df['PG_frac'] + df['SG_frac'])
+    df['AST_TO_ratio'] = (df['AST_P'] / df['TO_P'].replace(0, 0.5)).clip(0, 10.0)
     df['scoring_load'] = df['PTS_per_100'] * (df['TS_pct'] / 100.0)
     df['foul_drawing_impact'] = df['FD_per_100'] * df['FTr']
 
-    # 9. Clean Stage 2 Features
+    # 9. Clean Stage 2 Features (No Linear Identity)
     df['player_pm_per_100'] = (df.get('+/-', 0.0) / player_poss_est) * 100.0
     df['team_pm_per_100'] = ((team_plus / 5.0) / team_poss_est) * 100.0
     df['diff_vs_team_avg_per_100'] = df['player_pm_per_100'] - df['team_pm_per_100']
 
+    return df
+
+
+def add_rest_of_team_features_single_team(df: pd.DataFrame, rest_cols: list) -> pd.DataFrame:
+    """
+    Compute exclude-player possession-weighted rest-of-team averages (rest_<col>)
+    and team-relative deltas (delta_<col>_vs_rest) directly from the team's HTML roster.
+    Matches training by using Min >= 6.0 teammates as the reference pool when >= 5 qualify.
+    """
+    df = df.copy()
+    w = df['total_poss_season'].fillna(0.0).clip(lower=1.0).values
+    qual_mask = (df['Min'].fillna(0.0) >= 6.0).values
+    if qual_mask.sum() < 5:
+        qual_mask = np.ones(len(df), dtype=bool)
+
+    w_pool = np.where(qual_mask, w, 0.0)
+    pool_w_sum = w_pool.sum()
+
+    new_data = {}
+    for col in rest_cols:
+        if col not in df.columns:
+            continue
+        vals = pd.to_numeric(df[col], errors='coerce').fillna(0.0).values
+        pool_wx_sum = (w_pool * vals).sum()
+
+        self_w = np.where(qual_mask, w, 0.0)
+        rest_w = pool_w_sum - self_w
+        rest_wx = pool_wx_sum - self_w * vals
+        rest_avg = np.where(rest_w > 0, rest_wx / np.maximum(rest_w, 1.0), vals)
+
+        new_data[f'rest_{col}'] = rest_avg
+        new_data[f'delta_{col}_vs_rest'] = vals - rest_avg
+
+    if new_data:
+        df = pd.concat([df, pd.DataFrame(new_data, index=df.index)], axis=1)
     return df
 
 
@@ -431,7 +459,7 @@ def apply_position_adjustment(df: pd.DataFrame, pos_means: dict, adjust_cols: li
     return df_out
 
 
-def predict_team_shrunk_brapm_v4(
+def predict_team_shrunk_brapm_v6(
     html_input=None,
     model_path: str = None,
     k_shrink: float = DEFAULT_K_SHRINK,
@@ -445,6 +473,9 @@ def predict_team_shrunk_brapm_v4(
     df_feat_raw = engineer_features(df_players, team_total, opp_total)
 
     bundle = load_model_bundle(model_path)
+    rest_cols = list(dict.fromkeys(bundle.get('rest_off_cols', []) + bundle.get('rest_def_cols', [])))
+    df_feat_raw = add_rest_of_team_features_single_team(df_feat_raw, rest_cols)
+
     model_o = bundle['model_o']
     model_d = bundle['model_d']
     blend_o = bundle['blend_o']
@@ -459,24 +490,25 @@ def predict_team_shrunk_brapm_v4(
 
     X_o = apply_position_adjustment(df_feat_raw[off_cols], pos_means_o, adj_o).fillna(0)
     X_d = apply_position_adjustment(df_feat_raw[def_cols], pos_means_d, adj_d).fillna(0)
-    X_pm = df_feat_raw[pm_cols].fillna(0)
 
-    # Output metadata
     df_out = df_players[['player_id', 'player_name', 'G', 'GS', 'Min', 'Pts', 'Ast', 'Reb', '+/-', 'USG%']].copy()
     df_out['Pos'] = df_feat_raw['primary_pos_est']
     df_out['Poss_Tot'] = df_feat_raw['total_poss_season'].round(0).astype(int)
 
-    # 1. Pure Rate Predictions (Per 100 Possessions)
     box_o = model_o.predict(X_o)
     box_d = model_d.predict(X_d)
-    adj_o_pm = blend_o.predict(X_pm)
-    adj_d_pm = blend_d.predict(X_pm)
+    if pm_cols and blend_o is not None and blend_d is not None:
+        X_pm = df_feat_raw[pm_cols].fillna(0)
+        adj_o_pm = blend_o.predict(X_pm)
+        adj_d_pm = blend_d.predict(X_pm)
+    else:
+        adj_o_pm = 0.0
+        adj_d_pm = 0.0
 
     df_out['bORAPM_rate'] = np.round(box_o + adj_o_pm, 2)
     df_out['bDRAPM_rate'] = np.round(box_d + adj_d_pm, 2)
     df_out['bRAPM_rate']  = np.round(df_out['bORAPM_rate'] + df_out['bDRAPM_rate'], 2)
 
-    # 2. Empirical Possession Shrinkage (Matching Ridge Regularization)
     poss = df_feat_raw['total_poss_season'].replace(0, 1.0)
     shrink_weight = (poss / (poss + k_shrink)).clip(0.0, 1.0)
     df_out['shrink_wt'] = np.round(shrink_weight, 2)
@@ -485,7 +517,6 @@ def predict_team_shrunk_brapm_v4(
     df_out['sDRAPM'] = np.round(df_out['bDRAPM_rate'] * shrink_weight, 1)
     df_out['sRAPM']  = np.round(df_out['sORAPM'] + df_out['sDRAPM'], 1)
 
-    # 3. Value Over Replacement Player (Cumulative Value)
     team_mp = float(team_total.get('Min', 200.0) or 200.0)
     if team_mp <= 0:
         team_mp = 200.0
@@ -506,7 +537,7 @@ def predict_team_shrunk_brapm_v4(
         ]
         df_display = df_out[display_cols].sort_values('sRAPM', ascending=False)
         print("\n" + "=" * 155)
-        print(f"PREDICTED BRAPM V4 (DECOUPLED & SHRUNK K = {k_shrink:.0f}): {title.upper()}")
+        print(f"PREDICTED BRAPM V6 (PORTABLE DELTA-VS-REST & SHRUNK K = {k_shrink:.0f}): {title.upper()}")
         print("=" * 155)
         print(f"Columns: [b..._rate = Pure Per-100] | [s... = Shrunk to Ridge RAPM Scale] | [shrink_wt = Poss / (Poss + {k_shrink:.0f})]")
         print("-" * 155)
@@ -517,30 +548,16 @@ def predict_team_shrunk_brapm_v4(
         Path(output_csv).parent.mkdir(parents=True, exist_ok=True)
         df_out.to_csv(output_csv, index=False)
         if verbose:
-            print(f"Saved BRAPM V4 predictions to: {output_csv}\n")
+            print(f"Saved BRAPM V6 predictions to: {output_csv}\n")
 
     return df_out
 
 
-def predict_team_shrunk_brapm_dict(
-    html_input,
-    model_path: str = None,
-    k_shrink: float = DEFAULT_K_SHRINK
-) -> dict:
-    """
-    Returns a dictionary of predicted bRAPM V4 and shrunk ratings keyed by player_id and player_name.
-    """
-    df_out = predict_team_shrunk_brapm_v4(
-        html_input=html_input,
-        model_path=model_path,
-        k_shrink=k_shrink,
-        output_csv=None,
-        verbose=False
-    )
+def predict_team_shrunk_brapm_dict(html_input, model_path: str = None, k_shrink: float = DEFAULT_K_SHRINK) -> dict:
+    df_out = predict_team_shrunk_brapm_v6(html_input=html_input, model_path=model_path, k_shrink=k_shrink, verbose=False)
     result = {}
     for _, row in df_out.iterrows():
-        p_id = row['player_id']
-        p_name = row['player_name']
+        p_id, p_name = row['player_id'], row['player_name']
         data = {
             "sORAPM": round(float(row['sORAPM']), 1),
             "sDRAPM": round(float(row['sDRAPM']), 1),
@@ -549,7 +566,7 @@ def predict_team_shrunk_brapm_dict(
             "bORAPM_rate": round(float(row['bORAPM_rate']), 2),
             "bDRAPM_rate": round(float(row['bDRAPM_rate']), 2),
             "bRAPM_rate": round(float(row['bRAPM_rate']), 2),
-            "bORAPM": round(float(row['sORAPM']), 1),  # Alias
+            "bORAPM": round(float(row['sORAPM']), 1),
             "bDRAPM": round(float(row['sDRAPM']), 1),
             "bRAPM": round(float(row['sRAPM']), 1),
             "shrink_wt": round(float(row['shrink_wt']), 2),
@@ -563,25 +580,19 @@ def predict_team_shrunk_brapm_dict(
     return result
 
 
-predict_team_shrunk_brapm = predict_team_shrunk_brapm_v4
-predict_team_shrunk_brapm_v4_dict = predict_team_shrunk_brapm_dict
+predict_team_shrunk_brapm = predict_team_shrunk_brapm_v6
+predict_team_shrunk_brapm_v6_dict = predict_team_shrunk_brapm_dict
 predict_brapm_dict = predict_team_shrunk_brapm_dict
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Predict BRAPM V4 with Decoupled Architecture and Possession Shrinkage.")
-    parser.add_argument("html_path", nargs="?", default=DEFAULT_HTML_PATH, help=f"Path to Hardwood team HTML file (default: {DEFAULT_HTML_PATH})")
-    parser.add_argument("--model", default=DEFAULT_MODEL_PATH, help=f"Path to BRAPM V4 model pkl (default: {DEFAULT_MODEL_PATH})")
-    parser.add_argument("--k", type=float, default=DEFAULT_K_SHRINK, help=f"Shrinkage parameter K (default: {DEFAULT_K_SHRINK})")
-    parser.add_argument("--out", default=None, help="Optional output CSV path to save predictions")
+    parser = argparse.ArgumentParser(description="Predict BRAPM V6 (Portable Player + Delta-vs-Rest).")
+    parser.add_argument("html_path", nargs="?", default=DEFAULT_HTML_PATH)
+    parser.add_argument("--model", default=DEFAULT_MODEL_PATH)
+    parser.add_argument("--k", type=float, default=DEFAULT_K_SHRINK)
+    parser.add_argument("--out", default=None)
     args = parser.parse_args()
-
-    predict_team_shrunk_brapm_v4(
-        html_path=args.html_path,
-        model_path=args.model,
-        k_shrink=args.k,
-        output_csv=args.out
-    )
+    predict_team_shrunk_brapm_v6(html_path=args.html_path, model_path=args.model, k_shrink=args.k, output_csv=args.out)
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ else:
     player_df = os.path.join(PROJECT_ROOT, "DataCSVS", "50-51-52-53-player-bRAPM.csv")
 
 player_column_stats = [
-    'Primary_Position', 'PTS', 'O_eFG_P', 
+    'Primary_Position', 'PTS', 'O_eFG_P', 'O_2P_P', 'O_3P_P',
     'sORAPM', 'sDRAPM', 'sRAPM', 
     'bORAPM', 'bDRAPM', 'bRAPM', 
     'TS', '_3PAr', 'FTr', 'ORB_P', 'DRB_P', 'TRB_P', 
@@ -530,8 +530,8 @@ def get_team_player_stats(team_stat_html):
         player_opp_shots_split = player.find_all("td")[23].get("title").replace("\n"," ").split(" ")
 
         player_O_FG_M , player_O_FG_A = map(int,player_opp_shots_split[3].strip("()\r\n\t ").split("-"))
-        player_O_2P_M , _ = map(int,player_opp_shots_split[7].strip("()\r\n\t ").split("-"))
-        player_O_3P_M , _ = map(int,player_opp_shots_split[11].strip("()\r\n\t ").split("-"))
+        player_O_2P_M , player_O_2P_A = map(int,player_opp_shots_split[7].strip("()\r\n\t ").split("-"))
+        player_O_3P_M , player_O_3P_A = map(int,player_opp_shots_split[11].strip("()\r\n\t ").split("-"))
 
        
         player_O_FG_M = float(player_O_FG_M / player_GP)
@@ -540,6 +540,8 @@ def get_team_player_stats(team_stat_html):
         player_O_3P_M =  float(player_O_3P_M / player_GP)
         
         player_O_eFG = float((player_O_FG_M + .5 * player_O_3P_M) / player_O_FG_A) if player_O_FG_A != 0 else "-"
+        player_O_2P_P = float(player_O_2P_M * player_GP / player_O_2P_A) if player_O_2P_A != 0 else "-"
+        player_O_3P_P = float(player_O_3P_M * player_GP / player_O_3P_A) if player_O_3P_A != 0 else "-"
 
         player_O_PTS = float(player_O_2P_M * 2 + player_O_3P_M * 3)
 
@@ -656,6 +658,10 @@ def get_team_player_stats(team_stat_html):
         player_dic["STL_P"] = {"value": player_STL_P ,"percentile": get_percentile(player_STL_P, player_distributions[(max_Position, "STL_P")]),"color": percentile_to_rgb(get_percentile(player_STL_P, player_distributions[(max_Position, "STL_P")]))}
         player_dic["BLK_P"] = {"value": player_BLK_P ,"percentile": get_percentile(player_BLK_P, player_distributions[(max_Position, "BLK_P")]),"color": percentile_to_rgb(get_percentile(player_BLK_P, player_distributions[(max_Position, "BLK_P")]))}
         player_dic["O_eFG_P"] = {"value": player_O_eFG ,"percentile": lower_is_better(get_percentile(player_O_eFG, player_distributions[(max_Position, "O_eFG_P")])),"color": percentile_to_rgb(lower_is_better(get_percentile(player_O_eFG, player_distributions[(max_Position, "O_eFG_P")])))}
+        o2p_pct = lower_is_better(get_percentile(player_O_2P_P, player_distributions.get((max_Position, "O_2P_P"), [])))
+        o3p_pct = lower_is_better(get_percentile(player_O_3P_P, player_distributions.get((max_Position, "O_3P_P"), [])))
+        player_dic["O_2P_P"] = {"value": player_O_2P_P, "percentile": o2p_pct, "color": percentile_to_rgb(o2p_pct)}
+        player_dic["O_3P_P"] = {"value": player_O_3P_P, "percentile": o3p_pct, "color": percentile_to_rgb(o3p_pct)}
         player_dic["USG_P"] = {"value": player_USG_P ,"percentile": get_percentile(player_USG_P, player_distributions[(max_Position, "USG_P")]),"color": percentile_to_rgb(get_percentile(player_USG_P, player_distributions[(max_Position, "USG_P")]))}
 
 

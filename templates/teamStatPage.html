@@ -529,11 +529,16 @@
             </th>
 
             <th class="sortable" onclick="sortTable(24)"
-                title="Opponent Effective Field Goal Percentage: The effective field goal percentage allowed by the player.">
-                OeFG%
+                title="Opponent Two-Point Percentage: The two-point field goal percentage allowed by the player.">
+                O2P%
             </th>
 
             <th class="sortable" onclick="sortTable(25)"
+                title="Opponent Three-Point Percentage: The three-point field goal percentage allowed by the player.">
+                O3P%
+            </th>
+
+            <th class="sortable" onclick="sortTable(26)"
                 title="Usage Percentage: The percentage of team plays used by a player while on the floor.">
                 USG%
             </th>
@@ -635,8 +640,12 @@
                 <div class="percentile" style="color: {{ player.PF_per56.color }};">{{ player.PF_per56.percentile }}</div>
               </td>
               <td>
-                <div>{{ "-" if player.O_eFG_P.value in ["-", None, ""] else "%.3f"|format(player.O_eFG_P.value|float)|replace("0.", ".") }}</div>
-                <div class="percentile" style="color: {{ player.O_eFG_P.color }};">{{ player.O_eFG_P.percentile }}</div>
+                <div>{{ "-" if player.O_2P_P.value in ["-", None, ""] else "%.3f"|format(player.O_2P_P.value|float)|replace("0.", ".") }}</div>
+                <div class="percentile" style="color: {{ player.O_2P_P.color }};">{{ player.O_2P_P.percentile }}</div>
+              </td>
+              <td>
+                <div>{{ "-" if player.O_3P_P.value in ["-", None, ""] else "%.3f"|format(player.O_3P_P.value|float)|replace("0.", ".") }}</div>
+                <div class="percentile" style="color: {{ player.O_3P_P.color }};">{{ player.O_3P_P.percentile }}</div>
               </td>
               <td>
                 <div>{{ player.USG_P.value }}</div>
