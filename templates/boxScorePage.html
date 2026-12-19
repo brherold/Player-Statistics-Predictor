@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ game.away_name }} {{ game.away_score }} - {{ game.home_name }} {{ game.home_score }} | Advanced Stats Box Score</title>
+  <style>
+    :root {
+      --bg-top: #0c0e11;
+      --bg-bottom: #13161b;
+      --surface: #171b21;
+      --surface-2: #1b2028;
+      --row-a: #15191f;
+      --row-b: #191e25;
+      --row-hover: #222a34;
+      --total-bg: #1f2630;
+      --pct-bg: #1a222b;
+      --fg: #e8ecf1;
+      --muted: #93a0ad;
+      --border: rgba(255, 255, 255, 0.07);
+      --line: #2a313b;
+      --blue-title: #5aa9e8;
+      --team-header: #1b5a7a;
+      --col-header: #143a4f;
+      --green: #3ddc97;
+      --red: #ff7070;
+      --cell-fg: #e2e7ed;
+      --name-fg: #f1f5f9;
+      --total-fg: #ffffff;
+      --pct-fg: #94c9f2;
+      --section-fg: #d7e2ec;
+      --line-strong: #3c4755;
+      --track-bg: #12151a;
+      --thumb-bg: #333c48;
+      --thumb-hover: #435063;
+      --date-fg: #cfd6de;
+      --subtitle-fg: #9fc9ee;
+      --subtitle-bg: rgba(77, 159, 232, 0.12);
+      --subtitle-border: rgba(77, 159, 232, 0.28);
+      --header-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      --card-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      --hover-link: #7abcf0;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg-top: #f2f5f8;
+      --bg-bottom: #e6ecf2;
+      --surface: #ffffff;
+      --surface-2: #f2f5f9;
+      --row-a: #ffffff;
+      --row-b: #f4f7fa;
+      --row-hover: #e6eef7;
+      --total-bg: #e1e9f1;
+      --pct-bg: #e8f1f9;
+      --fg: #1d2833;
+      --muted: #5b6a79;
+      --border: rgba(20, 35, 55, 0.10);
+      --line: #c9d5e1;
+      --line-strong: #aebdcc;
+      --blue-title: #1a6fb5;
+      --team-header: #1c6f99;
+      --col-header: #245e7d;
+      --green: #0b8f5a;
+      --red: #c93f3f;
+      --cell-fg: #263441;
+      --name-fg: #15212c;
+      --total-fg: #14202b;
+      --pct-fg: #13629c;
+      --section-fg: #2b3b4b;
+      --track-bg: #e4ebf2;
+      --thumb-bg: #b3c1cf;
+      --thumb-hover: #8fa2b5;
+      --date-fg: #3d4d5c;
+      --subtitle-fg: #1c66a0;
+      --subtitle-bg: rgba(26, 111, 181, 0.10);
+      --subtitle-border: rgba(26, 111, 181, 0.30);
+      --header-shadow: 0 8px 22px rgba(20, 35, 55, 0.10);
+      --card-shadow: 0 5px 16px rgba(20, 35, 55, 0.08);
+      --hover-link: #1668ab;
+    }
+
+    html[data-theme="light"] .warning-banner {
+      background: #fff6e5;
+      border-color: #e2b35a;
+      color: #7a4b00;
+    }
+
+    html[data-theme="light"] .warning-banner strong { color: #553300; }
+
+    * { box-sizing: border-box; }
+
+    html { color-scheme: dark; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--fg);
+    }
+
+    .page {
+      max-width: 1620px;
+      margin: 0 auto;
+      padding: 18px 20px 46px;
+    }
+
+    .page-header {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 3px solid #2e86c8;
+      border-radius: 12px;
+      padding: 16px 22px 15px;
+      margin-bottom: 16px;
+      text-align: center;
+      box-shadow: var(--header-shadow);
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font: inherit;
+      color: var(--fg);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .theme-toggle svg { display: block; }
+
+    .theme-toggle:hover {
+      border-color: var(--blue-title);
+      color: var(--blue-title);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.3em;
+      font-weight: 700;
+      color: var(--blue-title);
+      letter-spacing: -0.01em;
+    }
+
+    h1 a { color: inherit; text-decoration: none; }
+
+    h1 a:hover {
+      color: var(--hover-link);
+      text-decoration: underline;
+    }
+
+    .ext-link {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 0.58em;
+      opacity: 0.6;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    h1 a:hover .ext-link,
+    td.player-name a:hover .ext-link {
+      opacity: 1;
+      transform: translate(1px, -1px);
+    }
+
+    .date {
+      margin-top: 5px;
+      font-size: 1.22em;
+      font-weight: 600;
+      color: var(--date-fg);
+    }
+
+    .subtitle {
+      display: inline-block;
+      margin: 10px 0 0;
+      padding: 4px 13px;
+      font-size: 0.8em;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--subtitle-fg);
+      background: var(--subtitle-bg);
+      border: 1px solid var(--subtitle-border);
+      border-radius: 999px;
+    }
+
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      width: 100%;
+    }
+
+    .table-scroll::-webkit-scrollbar { height: 8px; }
+    .table-scroll::-webkit-scrollbar-track { background: var(--track-bg); }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: var(--thumb-bg);
+      border-radius: 4px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover { background: var(--thumb-hover); }
+
+    table.adv {
+      width: 100%;
+      min-width: 1400px;
+      border-collapse: collapse;
+      table-layout: auto;
+      font-size: 14px;
+    }
+
+    table.adv th,
+    table.adv td {
+      white-space: nowrap;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .team-header th {
+      background: linear-gradient(90deg, #1a5675 0%, #1c6287 50%, #1a5675 100%);
+      color: #ffffff;
+      font-size: 1.02em;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    thead tr.cols th {
+      background: var(--col-header);
+      color: #cfe4f3;
+      font-size: 0.76em;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.035em;
+      padding: 7px 6px;
+      border-bottom: 1px solid #25506a;
+      border-right: 1px solid rgba(255, 255, 255, 0.035);
+    }
+
+    thead tr.cols th:last-child { border-right: none; }
+
+    tbody td {
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--border);
+      color: var(--cell-fg);
+    }
+
+    tbody tr:nth-child(odd) td { background: var(--row-a); }
+    tbody tr:nth-child(even) td { background: var(--row-b); }
+    tbody tr:hover td { background: var(--row-hover); }
+
+    td.player-name {
+      text-align: left;
+      font-weight: 600;
+      color: var(--name-fg);
+      padding-left: 10px;
+      min-width: 130px;
+    }
+
+    td.player-name a {
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    td.player-name a:hover {
+      color: var(--hover-link);
+      text-decoration: underline;
+    }
+
+    tr.totals td {
+      font-weight: 700;
+      color: var(--total-fg);
+      background: var(--total-bg) !important;
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    tr.totals td:first-child { text-align: left; padding-left: 10px; }
+
+    tr.percentages-row td {
+      background: var(--pct-bg) !important;
+      color: var(--pct-fg);
+      font-weight: 700;
+      font-size: 0.96em;
+      border-bottom: 1px solid var(--line);
+    }
+
+    tr.percentages-row td:first-child {
+      text-align: left;
+      padding-left: 10px;
+      color: var(--muted);
+    }
+
+    td.pos { color: var(--green); font-weight: 700; }
+    td.neg { color: var(--red); font-weight: 700; }
+
+    .warning-banner {
+      background: rgba(255, 180, 60, 0.09);
+      border: 1px solid rgba(255, 180, 60, 0.42);
+      border-left: 4px solid #f0b44c;
+      border-radius: 10px;
+      padding: 11px 15px;
+      margin-bottom: 14px;
+      color: #ffd58a;
+      font-size: 0.9em;
+      line-height: 1.45;
+    }
+
+    .warning-banner strong { color: #ffe4ae; }
+
+    .warning-banner ul {
+      margin: 4px 0 0;
+      padding-left: 20px;
+    }
+
+    h2.section-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 26px 0 12px;
+      font-size: 1.18em;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--section-fg);
+      text-align: center;
+    }
+
+    h2.section-title::before,
+    h2.section-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--line-strong));
+    }
+
+    h2.section-title::after {
+      background: linear-gradient(90deg, var(--line-strong), transparent);
+    }
+
+    table.defense {
+      min-width: 1000px;
+    }
+
+    .possessions {
+      display: block;
+      width: max-content;
+      margin: 18px auto 14px;
+      padding: 6px 17px;
+      font-size: 0.98em;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+
+    .footer { text-align: center; }
+
+    .home-button {
+      display: inline-block;
+      padding: 10px 24px;
+      font-weight: 700;
+      font-size: 0.95em;
+      color: #ffffff;
+      background-color: #1f74b8;
+      border: 1px solid #2f88cc;
+      border-radius: 7px;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .home-button:hover {
+      background-color: #2885cf;
+      border-color: #48a0e2;
+    }
+
+    @media (max-width: 700px) {
+      .page { padding: 12px 10px 32px; }
+      .page-header { padding: 14px 12px; }
+      h1 { font-size: 1.45em; }
+      .date { font-size: 0.98em; }
+      h2.section-title { font-size: 0.9em; letter-spacing: 0.08em; }
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("hs_theme") === "light") {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  {% macro team_table(team_name, players, totals, percentages) %}
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="adv">
+          <thead>
+            <tr class="team-header">
+              <th colspan="{{ 1 + advanced_columns|length }}">{{ team_name }}</th>
+            </tr>
+            <tr class="cols">
+              <th>PLAYER</th>
+              {% for col in advanced_columns %}
+                <th title="{{ col.title or col.label }}">{{ col.label }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in players %}
+              <tr>
+                <td class="player-name">
+                  {% if p.playerCode %}
+                    <a href="https://onlinecollegebasketball.org/player/{{ p.playerCode }}"
+                       target="_blank" rel="noopener"
+                       title="https://onlinecollegebasketball.org/player/{{ p.playerCode }} (opens in new tab)">{{ p.name }}<span class="ext-link">↗</span></a>
+                  {% else %}
+                    {{ p.name }}
+                  {% endif %}
+                </td>
+                {% for col in advanced_columns %}
+                  {% set val = p[col.key] %}
+                  <td class="{% if col.key == 'epm' and val != '-' %}{% if val.startswith('+') %}pos{% elif val.startswith('-') %}neg{% endif %}{% endif %}">{{ val }}</td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+            <tr class="totals">
+              <td>Totals</td>
+              {% for col in advanced_columns %}
+                <td>{{ totals[col.key] }}</td>
+              {% endfor %}
+            </tr>
+            <tr class="percentages-row">
+              <td>Percentages</td>
+              {% for col in advanced_columns %}
+                <td>{{ percentages[col.key] }}</td>
+              {% endfor %}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endmacro %}
+
+  {% macro defense_table(team_name, rows) %}
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="adv defense">
+          <thead>
+            <tr class="team-header">
+              <th colspan="10">{{ team_name }}</th>
+            </tr>
+            <tr class="cols">
+              <th>Defense</th>
+              <th title="Share of defensive plays">%</th>
+              <th title="Points per possession allowed">PPP</th>
+              <th title="Effective field goal percentage allowed: (FGM + 0.5 * 3PM) / FGA">eFG%</th>
+              <th title="Turnover percentage forced">TOV%</th>
+              <th title="Rim field goals allowed (makes-attempts)">Rim</th>
+              <th title="Mid-range field goals allowed (makes-attempts)">Mid</th>
+              <th title="Two-point field goals allowed (makes-attempts)">2PT</th>
+              <th title="Three-point field goals allowed (makes-attempts)">3PT</th>
+              <th title="Free throws allowed (makes-attempts)">FT</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+              <tr>
+                <td class="player-name">{{ r.defense_type }}</td>
+                <td>{{ r.plays_pct }}</td>
+                <td>{{ r.ppp }}</td>
+                <td>{{ r.efg }}</td>
+                <td>{{ r.tov_pct }}</td>
+                <td>{{ r.rim }}</td>
+                <td>{{ r.mid }}</td>
+                <td>{{ r.two_p }}</td>
+                <td>{{ r.three_p }}</td>
+                <td>{{ r.ft }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endmacro %}
+
+  <div class="page">
+    <header class="page-header">
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button>
+      <h1>
+        <a href="https://onlinecollegebasketball.org/game/{{ game.game_code }}"
+           target="_blank" rel="noopener"
+           title="https://onlinecollegebasketball.org/game/{{ game.game_code }} (opens in new tab)">{{ game.away_name }} {{ game.away_score }}, {{ game.home_name }} {{ game.home_score }}<span class="ext-link">↗</span></a>
+      </h1>
+      <div class="date">{{ game.date }}</div>
+      <div class="subtitle">Advanced Stats Box Score</div>
+    </header>
+
+    {% if warnings %}
+      <div class="warning-banner" role="alert">
+        <strong>Warning — duplicate last names detected:</strong>
+        <ul>
+          {% for warning in warnings %}
+            <li>{{ warning }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {{ team_table(game.away_name, away_players, away_totals, away_percentages) }}
+    {{ team_table(game.home_name, home_players, home_totals, home_percentages) }}
+
+    <h2 class="section-title">Team Defense</h2>
+    {{ defense_table(game.away_name, away_defense) }}
+    {{ defense_table(game.home_name, home_defense) }}
+
+    <div class="possessions">{{ game.possessions }} possessions</div>
+    <div class="footer">
+      <a href="{{ url_for('home') }}" class="home-button">Home</a>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById("theme-toggle");
+      if (!btn) return;
+
+      const SUN_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>';
+      const MOON_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"></path></svg>';
+
+      function applyTheme(theme) {
+        if (theme === "light") {
+          root.setAttribute("data-theme", "light");
+        } else {
+          root.removeAttribute("data-theme");
+        }
+        const isLight = theme === "light";
+        btn.innerHTML = isLight ? MOON_ICON : SUN_ICON;
+        const label = isLight ? "Switch to dark mode" : "Switch to light mode";
+        btn.setAttribute("aria-label", label);
+        btn.setAttribute("title", label);
+        btn.setAttribute("aria-pressed", isLight ? "true" : "false");
+      }
+
+      applyTheme(root.getAttribute("data-theme") === "light" ? "light" : "dark");
+
+      btn.addEventListener("click", function () {
+        const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+        applyTheme(next);
+        try {
+          localStorage.setItem("hs_theme", next);
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

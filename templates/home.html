@@ -14,6 +14,19 @@
       --border: #444;
       --btn-bg: #007BFF;
       --btn-bg-hover: #0056b3;
+      --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    html[data-theme="light"] {
+      --bg-dark: #eef2f6;
+      --bg-medium: #ffffff;
+      --input-bg: #f7f9fb;
+      --fg-light: #1b2733;
+      --fg-muted: #5f6d7b;
+      --border: #c6d1dc;
+      --btn-bg: #0b74cf;
+      --btn-bg-hover: #095ba3;
+      --card-shadow: 0 4px 20px rgba(20, 35, 55, 0.16);
     }
 
     body, html {
@@ -30,13 +43,41 @@
     }
 
     #main {
+      position: relative;
       width: 90%;
       max-width: 500px;
       padding: 25px 30px;
       background-color: var(--bg-medium);
       border-radius: 8px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+      box-shadow: var(--card-shadow);
       box-sizing: border-box;
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font: inherit;
+      color: var(--fg-light);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .theme-toggle svg { display: block; }
+
+    .theme-toggle:hover {
+      background: var(--input-bg);
+      border-color: var(--btn-bg);
+      color: var(--btn-bg);
+      transform: none;
     }
 
     #title h1 {
@@ -152,6 +193,31 @@
       text-align: left;
     }
 
+    .examples-box {
+      font-size: 0.74em;
+      color: var(--fg-muted);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 5px 8px;
+      margin: 4px 0 2px;
+      text-align: left;
+      line-height: 1.3;
+      word-break: break-all;
+    }
+
+    .examples-box p { margin: 0; }
+
+    #instructions-list { padding-left: 22px; line-height: 1.5; }
+    #instructions-list > li { margin-bottom: 4px; }
+
+    .examples-box a {
+      color: #6fb8ff;
+      text-decoration: none;
+    }
+
+    .examples-box a:hover { text-decoration: underline; }
+
     button {
       background-color: var(--btn-bg);
       color: white;
@@ -179,6 +245,15 @@
       }
     }
   </style>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("hs_theme") === "light") {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 
 <!DOCTYPE html>
@@ -189,6 +264,7 @@
 </head>
 <body>
   <div id="main">
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button>
     <div id="title">
       <h1>Hardwood Stat Insights</h1>
     </div>
@@ -204,6 +280,10 @@
         <label>
           <input type="radio" name="mode" value="view" onchange="updateMode()">
           Team Performance (RAPM)
+        </label>
+        <label>
+          <input type="radio" name="mode" value="boxscore" onchange="updateMode()">
+          Advanced Box Score
         </label>
       </div>
 
@@ -227,14 +307,17 @@
           <input type="file" name="htmlFile" accept=".html,.htm"
             onchange="this.previousElementSibling.textContent = this.files[0]?.name || 'Choose file...'" />
         </div>
-        <p>
-          <strong>Instructions:</strong>
-          <ol id="instructions-list">
-            <li>Go to the Player's page you want to save.</li>
-            <li>Save the page (Ctrl+S / Cmd+S) as "Webpage, HTML only".</li>
-            <li>Upload the saved HTML file here.</li>
-          </ol>
-        </p>
+        <p><strong>Instructions:</strong></p>
+        <ol id="instructions-list">
+          <li>
+            <span id="instruction-1">Go to the Player's page you want to save.</span>
+            <div class="examples-box" id="examples-box">
+              <p><strong>Example:</strong> <a href="https://onlinecollegebasketball.org/player/247780/X" target="_blank" rel="noopener">onlinecollegebasketball.org/player/247780/X</a></p>
+            </div>
+          </li>
+          <li>Save the page (Ctrl+S / Cmd+S) as "Webpage, HTML only".</li>
+          <li>Upload the saved HTML file here.</li>
+        </ol>
       </div>
 
       <button type="submit">Submit</button>
@@ -247,7 +330,8 @@
       const mode = document.querySelector('input[name="mode"]:checked').value;
       const positionSection = document.getElementById("position-section");
       const fileUploadText = document.getElementById("file-upload-text");
-      const instructionsList = document.getElementById("instructions-list");
+      const instruction1 = document.getElementById("instruction-1");
+      const examplesBox = document.getElementById("examples-box");
 
       // Show/hide position section
       positionSection.style.display = (mode === "predict") ? "block" : "none";
@@ -255,17 +339,21 @@
       // Update file upload text and instructions based on mode
       if (mode === "predict") {
         fileUploadText.textContent = "Upload the Saved Player HTML file";
-        instructionsList.innerHTML = `
-          <li>Go to the Player's page you want to save.</li>
-          <li>Save the page (Ctrl+S / Cmd+S) as "Webpage, HTML only".</li>
-          <li>Upload the saved HTML file here.</li>
+        instruction1.textContent = "Go to the Player's page you want to save.";
+        examplesBox.innerHTML = `
+          <p><strong>Example:</strong> <a href="https://onlinecollegebasketball.org/player/247780/X" target="_blank" rel="noopener">onlinecollegebasketball.org/player/247780/X</a></p>
+        `;
+      } else if (mode === "view") {
+        fileUploadText.textContent = "Upload the Saved Team Stat HTML file";
+        instruction1.textContent = "Go to the Team Statistic Page you want to save.";
+        examplesBox.innerHTML = `
+          <p><strong>Example:</strong> <a href="https://onlinecollegebasketball.org/statistics/533/2055/" target="_blank" rel="noopener">onlinecollegebasketball.org/statistics/533/2055/</a></p>
         `;
       } else {
-        fileUploadText.textContent = "Upload the Saved Team Stat HTML file";
-        instructionsList.innerHTML = `
-          <li>Go to the Team Statistic Page you want to save.</li>
-          <li>Save the page (Ctrl+S / Cmd+S) as "Webpage, HTML only".</li>
-          <li>Upload the saved HTML file here.</li>
+        fileUploadText.textContent = "Upload the Saved Game HTML file";
+        instruction1.textContent = "Go to the Game page that includes Play-By-Play you want to analyze.";
+        examplesBox.innerHTML = `
+          <p><strong>Example:</strong> <a href="https://onlinecollegebasketball.org/game/1317837" target="_blank" rel="noopener">onlinecollegebasketball.org/game/1317837</a></p>
         `;
       }
     }
@@ -286,10 +374,44 @@
   fileInput.addEventListener('change', () => {
     if (fileInput.files.length > 0) {
       fileLabel.textContent = fileInput.files[0].name;
-      fileLabel.style.color = '#ffffff';
+      fileLabel.style.color = 'var(--fg-light)';
     } else {
       fileLabel.textContent = 'Choose file...';
-      fileLabel.style.color = '#888'; 
+      fileLabel.style.color = 'var(--fg-muted)';
     }
   });
+</script>
+<script>
+  (function () {
+    const root = document.documentElement;
+    const btn = document.getElementById("theme-toggle");
+    if (!btn) return;
+
+    const SUN_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>';
+    const MOON_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"></path></svg>';
+
+    function applyTheme(theme) {
+      if (theme === "light") {
+        root.setAttribute("data-theme", "light");
+      } else {
+        root.removeAttribute("data-theme");
+      }
+      const isLight = theme === "light";
+      btn.innerHTML = isLight ? MOON_ICON : SUN_ICON;
+      const label = isLight ? "Switch to dark mode" : "Switch to light mode";
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("title", label);
+      btn.setAttribute("aria-pressed", isLight ? "true" : "false");
+    }
+
+    applyTheme(root.getAttribute("data-theme") === "light" ? "light" : "dark");
+
+    btn.addEventListener("click", function () {
+      const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      applyTheme(next);
+      try {
+        localStorage.setItem("hs_theme", next);
+      } catch (e) {}
+    });
+  })();
 </script>

@@ -14,6 +14,34 @@
       --fg-light: #e0e0e0;
       --fg-muted: #888;
       --column-highlight: rgba(77, 166, 255, 0.15);
+      --accent: #4da6ff;
+      --name-fg: #ffffff;
+      --separator: rgba(255, 255, 255, 0.04);
+      --hover-tint: rgba(255, 255, 255, 0.05);
+      --percentile-color: rgba(255, 255, 255, 0.5);
+      --scroll-thumb: rgba(255, 255, 255, 0.15);
+      --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+      --btn-bg: #007BFF;
+      --btn-bg-hover: #0056b3;
+    }
+
+    html[data-theme="light"] {
+      --bg-dark: #eef2f6;
+      --bg-medium: #ffffff;
+      --row-bg: #f7f9fb;
+      --row-hover: #edf3f9;
+      --fg-light: #1b2733;
+      --fg-muted: #5f6d7b;
+      --column-highlight: rgba(26, 111, 181, 0.12);
+      --accent: #1463b8;
+      --name-fg: #13202b;
+      --separator: rgba(20, 35, 55, 0.08);
+      --hover-tint: rgba(20, 35, 55, 0.05);
+      --percentile-color: rgba(20, 35, 55, 0.58);
+      --scroll-thumb: rgba(20, 35, 55, 0.18);
+      --card-shadow: 0 4px 20px rgba(20, 35, 55, 0.16);
+      --btn-bg: #0b74cf;
+      --btn-bg-hover: #095ba3;
     }
 
     body, html {
@@ -30,20 +58,46 @@
     }
 
     #main {
+      position: relative;
       width: 98%;
       max-width: 1800px;
       height: calc(100vh - 40px);
       padding: 30px;
       background-color: var(--bg-medium);
       border-radius: 10px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+      box-shadow: var(--card-shadow);
       display: flex;
       flex-direction: column;
     }
 
+    .theme-toggle {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font: inherit;
+      color: var(--fg-light);
+      background: var(--row-bg);
+      border: 1px solid var(--fg-muted);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .theme-toggle svg { display: block; }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     h1 {
       text-align: center;
-      color: #4da6ff;
+      color: var(--accent);
       margin-bottom: 15px;
     }
 
@@ -81,7 +135,7 @@
     }
 
     th.sortable:hover {
-      background-color: rgba(255, 255, 255, 0.05);
+      background-color: var(--hover-tint);
     }
 
     th.sortable::after {
@@ -89,7 +143,7 @@
       position: absolute;
       right: 6px;
       font-size: 0.7em;
-      color: #fff;
+      color: var(--fg-light);
     }
     th.sortable[data-sort="asc"]::after { content: '▲'; }
     th.sortable[data-sort="desc"]::after { content: '▼'; }
@@ -123,7 +177,7 @@
     /* Player name column only */
     #playerTable td:first-child {
       text-align: left;
-      color: #ffffff;
+      color: var(--name-fg);
       font-weight: bold;
       padding-left: 16px;
     }
@@ -140,7 +194,7 @@
 
     /* Vertical separators */
     th:not(:first-child), td:not(:first-child) {
-      box-shadow: inset 1px 0 0 rgba(255,255,255,0.04);
+      box-shadow: inset 1px 0 0 var(--separator);
     }
 
     /* Player name links */
@@ -158,11 +212,11 @@
       padding: 10px 22px;
       font-weight: bold;
       color: white;
-      background-color: #007BFF;
+      background-color: var(--btn-bg);
       border-radius: 6px;
       text-decoration: none;
     }
-    .home-button:hover { background-color: #0056b3; }
+    .home-button:hover { background-color: var(--btn-bg-hover); }
 
     .player-table-wrapper {
         flex: unset;
@@ -183,14 +237,14 @@
       width: 6px;
     }
     .player-table-wrapper::-webkit-scrollbar-thumb {
-      background: rgba(255,255,255,0.15);
+      background: var(--scroll-thumb);
       border-radius: 4px;
     }
 
     .percentile {
       font-size: 0.75em;      
       font-weight: bold;
-      color: rgba(255, 255, 255, 0.5); 
+      color: var(--percentile-color); 
     }
 
 
@@ -246,10 +300,20 @@
 
 
   </style>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("hs_theme") === "light") {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 
 <body>
   <div id="main">
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button>
     <!-- Determine player link suffix -->
     {% set suffix = "" %}
 
@@ -737,6 +801,31 @@
     document.addEventListener('DOMContentLoaded', function() {
 
     });
+  </script>
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById("theme-toggle");
+      if (!btn) return;
+      const SUN_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>';
+      const MOON_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"></path></svg>';
+      function applyTheme(theme) {
+        if (theme === "light") root.setAttribute("data-theme", "light");
+        else root.removeAttribute("data-theme");
+        const isLight = theme === "light";
+        btn.innerHTML = isLight ? MOON_ICON : SUN_ICON;
+        const label = isLight ? "Switch to dark mode" : "Switch to light mode";
+        btn.setAttribute("aria-label", label);
+        btn.setAttribute("title", label);
+        btn.setAttribute("aria-pressed", isLight ? "true" : "false");
+      }
+      applyTheme(root.getAttribute("data-theme") === "light" ? "light" : "dark");
+      btn.addEventListener("click", function () {
+        const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+        applyTheme(next);
+        try { localStorage.setItem("hs_theme", next); } catch (e) {}
+      });
+    })();
   </script>
 </body>
 </html>

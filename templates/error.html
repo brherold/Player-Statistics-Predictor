@@ -16,7 +16,24 @@
       --btn-bg-hover: #0056b3;
       --btn-bg-active: #004494;
       --link-color: #66aaff;
+      --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
     }
+
+    html[data-theme="light"] {
+      --bg-dark: #eef2f6;
+      --bg-medium: #ffffff;
+      --fg-light: #1b2733;
+      --fg-muted: #5f6d7b;
+      --border: #c6d1dc;
+      --error-red: #b52c28;
+      --btn-bg: #0b74cf;
+      --btn-bg-hover: #095ba3;
+      --btn-bg-active: #074986;
+      --link-color: #1463b8;
+      --card-shadow: 0 4px 20px rgba(20, 35, 55, 0.16);
+    }
+
+    html[data-theme="light"] .error-container a:hover { color: #0c4d94; }
 
     body, html {
       margin: 0;
@@ -33,13 +50,39 @@
     }
 
     .error-container {
+      position: relative;
       width: 90%;
       max-width: 500px;
       padding: 25px 30px;
       background-color: var(--bg-medium);
       border-radius: 8px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+      box-shadow: var(--card-shadow);
       box-sizing: border-box;
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font: inherit;
+      color: var(--fg-light);
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .theme-toggle svg { display: block; }
+
+    .theme-toggle:hover {
+      border-color: var(--btn-bg);
+      color: var(--btn-bg);
     }
 
     .error-container h1 {
@@ -119,9 +162,19 @@
       }
     }
   </style>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("hs_theme") === "light") {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <div class="error-container">
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button>
     <h1>Error</h1>
     <p>
       {% if error %}
@@ -133,5 +186,30 @@
     </p>
     <a href="{{ url_for('home') }}" class="home-button">Return Home</a>
   </div>
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById("theme-toggle");
+      if (!btn) return;
+      const SUN_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>';
+      const MOON_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"></path></svg>';
+      function applyTheme(theme) {
+        if (theme === "light") root.setAttribute("data-theme", "light");
+        else root.removeAttribute("data-theme");
+        const isLight = theme === "light";
+        btn.innerHTML = isLight ? MOON_ICON : SUN_ICON;
+        const label = isLight ? "Switch to dark mode" : "Switch to light mode";
+        btn.setAttribute("aria-label", label);
+        btn.setAttribute("title", label);
+        btn.setAttribute("aria-pressed", isLight ? "true" : "false");
+      }
+      applyTheme(root.getAttribute("data-theme") === "light" ? "light" : "dark");
+      btn.addEventListener("click", function () {
+        const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+        applyTheme(next);
+        try { localStorage.setItem("hs_theme", next); } catch (e) {}
+      });
+    })();
+  </script>
 </body>
 </html>
