@@ -1,0 +1,962 @@
+[
+  {
+    "target_key": "Rim",
+    "target": "Rim%",
+    "position": "PG",
+    "file": "Rim_PG.pkl",
+    "features": [
+      "Fin",
+      "Drv",
+      "height",
+      "Spd",
+      "vertical",
+      "IS",
+      "wingspan",
+      "Pass"
+    ]
+  },
+  {
+    "target_key": "Rim",
+    "target": "Rim%",
+    "position": "SG",
+    "file": "Rim_SG.pkl",
+    "features": [
+      "Fin",
+      "Spd",
+      "Drv",
+      "IS",
+      "vertical",
+      "Pass",
+      "height",
+      "PDef"
+    ]
+  },
+  {
+    "target_key": "Rim",
+    "target": "Rim%",
+    "position": "SF",
+    "file": "Rim_SF.pkl",
+    "features": [
+      "height",
+      "Spd",
+      "vertical",
+      "wingspan",
+      "Fin",
+      "IS",
+      "IDef",
+      "Str"
+    ]
+  },
+  {
+    "target_key": "Rim",
+    "target": "Rim%",
+    "position": "PF",
+    "file": "Rim_PF.pkl",
+    "features": [
+      "height",
+      "vertical",
+      "IS",
+      "wingspan",
+      "Spd",
+      "Fin",
+      "weight",
+      "Sta"
+    ]
+  },
+  {
+    "target_key": "Rim",
+    "target": "Rim%",
+    "position": "C",
+    "file": "Rim_C.pkl",
+    "features": [
+      "height",
+      "vertical",
+      "IS",
+      "wingspan",
+      "Str",
+      "OS",
+      "IDef",
+      "Reb"
+    ]
+  },
+  {
+    "target_key": "Mid",
+    "target": "Mid%",
+    "position": "PG",
+    "file": "Mid_PG.pkl",
+    "features": [
+      "OS",
+      "Spd",
+      "Drv",
+      "Rng",
+      "Sta",
+      "Hnd",
+      "height",
+      "wingspan"
+    ]
+  },
+  {
+    "target_key": "Mid",
+    "target": "Mid%",
+    "position": "SG",
+    "file": "Mid_SG.pkl",
+    "features": [
+      "OS",
+      "Spd",
+      "Rng",
+      "Hnd",
+      "Sta",
+      "Drv",
+      "height",
+      "IS"
+    ]
+  },
+  {
+    "target_key": "Mid",
+    "target": "Mid%",
+    "position": "SF",
+    "file": "Mid_SF.pkl",
+    "features": [
+      "OS",
+      "Spd",
+      "height",
+      "Rng",
+      "IS",
+      "Sta",
+      "Pass",
+      "IQ"
+    ]
+  },
+  {
+    "target_key": "Mid",
+    "target": "Mid%",
+    "position": "PF",
+    "file": "Mid_PF.pkl",
+    "features": [
+      "IS",
+      "OS",
+      "height",
+      "Spd",
+      "Rng",
+      "Sta",
+      "IQ",
+      "Hnd"
+    ]
+  },
+  {
+    "target_key": "Mid",
+    "target": "Mid%",
+    "position": "C",
+    "file": "Mid_C.pkl",
+    "features": [
+      "IS",
+      "height",
+      "OS",
+      "Spd",
+      "Rng",
+      "vertical",
+      "wingspan",
+      "IQ"
+    ]
+  },
+  {
+    "target_key": "3P",
+    "target": "3P%",
+    "position": "PG",
+    "file": "3P_PG.pkl",
+    "features": [
+      "Rng",
+      "OS",
+      "Spd",
+      "Sta",
+      "weight",
+      "Hnd",
+      "Pass",
+      "height"
+    ]
+  },
+  {
+    "target_key": "3P",
+    "target": "3P%",
+    "position": "SG",
+    "file": "3P_SG.pkl",
+    "features": [
+      "Rng",
+      "OS",
+      "Spd",
+      "height",
+      "IQ",
+      "Sta",
+      "Reb",
+      "Fin"
+    ]
+  },
+  {
+    "target_key": "3P",
+    "target": "3P%",
+    "position": "SF",
+    "file": "3P_SF.pkl",
+    "features": [
+      "Rng",
+      "OS",
+      "Spd",
+      "height",
+      "Sta",
+      "IQ",
+      "PDef",
+      "Str"
+    ]
+  },
+  {
+    "target_key": "3P",
+    "target": "3P%",
+    "position": "PF",
+    "file": "3P_PF.pkl",
+    "features": [
+      "Rng",
+      "OS",
+      "Spd",
+      "height",
+      "wingspan",
+      "Sta",
+      "IS",
+      "Pass"
+    ]
+  },
+  {
+    "target_key": "3P",
+    "target": "3P%",
+    "position": "C",
+    "file": "3P_C.pkl",
+    "features": [
+      "Rng",
+      "OS",
+      "Spd",
+      "Sta",
+      "Str",
+      "IQ",
+      "IS",
+      "Fin"
+    ]
+  },
+  {
+    "target_key": "FT",
+    "target": "FT%",
+    "position": "PG",
+    "file": "FT_PG.pkl",
+    "features": [
+      "OS",
+      "Sta",
+      "wingspan",
+      "Spd",
+      "Hnd",
+      "IS",
+      "Rng",
+      "IDef"
+    ]
+  },
+  {
+    "target_key": "FT",
+    "target": "FT%",
+    "position": "SG",
+    "file": "FT_SG.pkl",
+    "features": [
+      "OS",
+      "Sta",
+      "height",
+      "Drv",
+      "Fin",
+      "PDef",
+      "Spd",
+      "Reb"
+    ]
+  },
+  {
+    "target_key": "FT",
+    "target": "FT%",
+    "position": "SF",
+    "file": "FT_SF.pkl",
+    "features": [
+      "OS",
+      "Sta",
+      "weight",
+      "Spd",
+      "Fin",
+      "Rng",
+      "Str",
+      "height"
+    ]
+  },
+  {
+    "target_key": "FT",
+    "target": "FT%",
+    "position": "PF",
+    "file": "FT_PF.pkl",
+    "features": [
+      "OS",
+      "Sta",
+      "Reb",
+      "IDef",
+      "PDef",
+      "Hnd",
+      "Fin",
+      "Spd"
+    ]
+  },
+  {
+    "target_key": "FT",
+    "target": "FT%",
+    "position": "C",
+    "file": "FT_C.pkl",
+    "features": [
+      "OS",
+      "Sta",
+      "height",
+      "Pass",
+      "Str",
+      "Fin",
+      "IDef",
+      "IS"
+    ]
+  },
+  {
+    "target_key": "O2P",
+    "target": "O2P%",
+    "position": "PG",
+    "file": "O2P_PG.pkl",
+    "features": [
+      "PDef",
+      "IDef",
+      "height",
+      "Spd",
+      "Sta",
+      "vertical",
+      "Reb",
+      "IQ"
+    ]
+  },
+  {
+    "target_key": "O2P",
+    "target": "O2P%",
+    "position": "SG",
+    "file": "O2P_SG.pkl",
+    "features": [
+      "PDef",
+      "IDef",
+      "height",
+      "Spd",
+      "Sta",
+      "wingspan",
+      "Reb",
+      "vertical"
+    ]
+  },
+  {
+    "target_key": "O2P",
+    "target": "O2P%",
+    "position": "SF",
+    "file": "O2P_SF.pkl",
+    "features": [
+      "IDef",
+      "PDef",
+      "height",
+      "Spd",
+      "vertical",
+      "Reb",
+      "Sta",
+      "wingspan"
+    ]
+  },
+  {
+    "target_key": "O2P",
+    "target": "O2P%",
+    "position": "PF",
+    "file": "O2P_PF.pkl",
+    "features": [
+      "IDef",
+      "height",
+      "vertical",
+      "wingspan",
+      "Spd",
+      "weight",
+      "Sta",
+      "IQ"
+    ]
+  },
+  {
+    "target_key": "O2P",
+    "target": "O2P%",
+    "position": "C",
+    "file": "O2P_C.pkl",
+    "features": [
+      "IDef",
+      "height",
+      "vertical",
+      "wingspan",
+      "Spd",
+      "Reb",
+      "Sta",
+      "weight"
+    ]
+  },
+  {
+    "target_key": "O3P",
+    "target": "O3P%",
+    "position": "PG",
+    "file": "O3P_PG.pkl",
+    "features": [
+      "PDef",
+      "Spd",
+      "IQ",
+      "Sta",
+      "height",
+      "Hnd",
+      "Reb",
+      "vertical"
+    ]
+  },
+  {
+    "target_key": "O3P",
+    "target": "O3P%",
+    "position": "SG",
+    "file": "O3P_SG.pkl",
+    "features": [
+      "PDef",
+      "Spd",
+      "OS",
+      "height",
+      "Rng",
+      "Sta",
+      "wingspan",
+      "Pass"
+    ]
+  },
+  {
+    "target_key": "O3P",
+    "target": "O3P%",
+    "position": "SF",
+    "file": "O3P_SF.pkl",
+    "features": [
+      "PDef",
+      "Spd",
+      "IS",
+      "Sta",
+      "height",
+      "Drv",
+      "OS",
+      "IQ"
+    ]
+  },
+  {
+    "target_key": "O3P",
+    "target": "O3P%",
+    "position": "PF",
+    "file": "O3P_PF.pkl",
+    "features": [
+      "PDef",
+      "Spd",
+      "vertical",
+      "Hnd",
+      "IQ",
+      "Reb",
+      "IDef",
+      "weight"
+    ]
+  },
+  {
+    "target_key": "O3P",
+    "target": "O3P%",
+    "position": "C",
+    "file": "O3P_C.pkl",
+    "features": [
+      "PDef",
+      "Spd",
+      "height",
+      "vertical",
+      "Pass",
+      "IDef",
+      "Str",
+      "Sta"
+    ]
+  },
+  {
+    "target_key": "TRB",
+    "target": "TRB%",
+    "position": "PG",
+    "file": "TRB_PG.pkl",
+    "features": [
+      "Reb",
+      "height",
+      "vertical",
+      "PDef",
+      "wingspan",
+      "Sta",
+      "Spd",
+      "Str"
+    ]
+  },
+  {
+    "target_key": "TRB",
+    "target": "TRB%",
+    "position": "SG",
+    "file": "TRB_SG.pkl",
+    "features": [
+      "Reb",
+      "height",
+      "Pass",
+      "PDef",
+      "Str",
+      "Sta",
+      "vertical",
+      "wingspan"
+    ]
+  },
+  {
+    "target_key": "TRB",
+    "target": "TRB%",
+    "position": "SF",
+    "file": "TRB_SF.pkl",
+    "features": [
+      "Reb",
+      "height",
+      "vertical",
+      "Pass",
+      "Str",
+      "Sta",
+      "wingspan",
+      "Rng"
+    ]
+  },
+  {
+    "target_key": "TRB",
+    "target": "TRB%",
+    "position": "PF",
+    "file": "TRB_PF.pkl",
+    "features": [
+      "Reb",
+      "Str",
+      "Sta",
+      "wingspan",
+      "vertical",
+      "Pass",
+      "height",
+      "weight"
+    ]
+  },
+  {
+    "target_key": "TRB",
+    "target": "TRB%",
+    "position": "C",
+    "file": "TRB_C.pkl",
+    "features": [
+      "Reb",
+      "Str",
+      "Sta",
+      "vertical",
+      "height",
+      "Pass",
+      "wingspan",
+      "OS"
+    ]
+  },
+  {
+    "target_key": "AST",
+    "target": "AST%",
+    "position": "PG",
+    "file": "AST_PG.pkl",
+    "features": [
+      "Pass",
+      "IQ",
+      "Drv",
+      "Spd",
+      "height",
+      "Sta",
+      "IS",
+      "Fin"
+    ]
+  },
+  {
+    "target_key": "AST",
+    "target": "AST%",
+    "position": "SG",
+    "file": "AST_SG.pkl",
+    "features": [
+      "Pass",
+      "IQ",
+      "Drv",
+      "Spd",
+      "OS",
+      "Hnd",
+      "IS",
+      "Fin"
+    ]
+  },
+  {
+    "target_key": "AST",
+    "target": "AST%",
+    "position": "SF",
+    "file": "AST_SF.pkl",
+    "features": [
+      "Pass",
+      "IQ",
+      "OS",
+      "Drv",
+      "Spd",
+      "height",
+      "Hnd",
+      "IS"
+    ]
+  },
+  {
+    "target_key": "AST",
+    "target": "AST%",
+    "position": "PF",
+    "file": "AST_PF.pkl",
+    "features": [
+      "Pass",
+      "IS",
+      "IQ",
+      "OS",
+      "Drv",
+      "Str",
+      "IDef",
+      "Spd"
+    ]
+  },
+  {
+    "target_key": "AST",
+    "target": "AST%",
+    "position": "C",
+    "file": "AST_C.pkl",
+    "features": [
+      "Pass",
+      "IS",
+      "IQ",
+      "OS",
+      "Drv",
+      "height",
+      "Str",
+      "vertical"
+    ]
+  },
+  {
+    "target_key": "TOV",
+    "target": "TOV%",
+    "position": "PG",
+    "file": "TOV_PG.pkl",
+    "features": [
+      "OS",
+      "Spd",
+      "Drv",
+      "Hnd",
+      "Rng",
+      "IQ",
+      "Pass",
+      "IS"
+    ]
+  },
+  {
+    "target_key": "TOV",
+    "target": "TOV%",
+    "position": "SG",
+    "file": "TOV_SG.pkl",
+    "features": [
+      "OS",
+      "Rng",
+      "Spd",
+      "Hnd",
+      "Pass",
+      "IQ",
+      "IS",
+      "Drv"
+    ]
+  },
+  {
+    "target_key": "TOV",
+    "target": "TOV%",
+    "position": "SF",
+    "file": "TOV_SF.pkl",
+    "features": [
+      "OS",
+      "IQ",
+      "Rng",
+      "Spd",
+      "IS",
+      "Hnd",
+      "Sta",
+      "vertical"
+    ]
+  },
+  {
+    "target_key": "TOV",
+    "target": "TOV%",
+    "position": "PF",
+    "file": "TOV_PF.pkl",
+    "features": [
+      "IS",
+      "OS",
+      "IQ",
+      "Spd",
+      "Rng",
+      "Str",
+      "PDef",
+      "Sta"
+    ]
+  },
+  {
+    "target_key": "TOV",
+    "target": "TOV%",
+    "position": "C",
+    "file": "TOV_C.pkl",
+    "features": [
+      "IS",
+      "OS",
+      "IQ",
+      "Str",
+      "Spd",
+      "Sta",
+      "Hnd",
+      "vertical"
+    ]
+  },
+  {
+    "target_key": "STL",
+    "target": "STL%",
+    "position": "PG",
+    "file": "STL_PG.pkl",
+    "features": [
+      "Spd",
+      "PDef",
+      "IQ",
+      "wingspan",
+      "IDef",
+      "weight",
+      "height",
+      "Sta"
+    ]
+  },
+  {
+    "target_key": "STL",
+    "target": "STL%",
+    "position": "SG",
+    "file": "STL_SG.pkl",
+    "features": [
+      "Spd",
+      "PDef",
+      "IQ",
+      "wingspan",
+      "IDef",
+      "Sta",
+      "Reb",
+      "Fin"
+    ]
+  },
+  {
+    "target_key": "STL",
+    "target": "STL%",
+    "position": "SF",
+    "file": "STL_SF.pkl",
+    "features": [
+      "Spd",
+      "PDef",
+      "IQ",
+      "wingspan",
+      "IDef",
+      "Sta",
+      "Str",
+      "Reb"
+    ]
+  },
+  {
+    "target_key": "STL",
+    "target": "STL%",
+    "position": "PF",
+    "file": "STL_PF.pkl",
+    "features": [
+      "Spd",
+      "IDef",
+      "IQ",
+      "PDef",
+      "wingspan",
+      "Reb",
+      "Fin",
+      "weight"
+    ]
+  },
+  {
+    "target_key": "STL",
+    "target": "STL%",
+    "position": "C",
+    "file": "STL_C.pkl",
+    "features": [
+      "IDef",
+      "Spd",
+      "IQ",
+      "wingspan",
+      "PDef",
+      "Fin",
+      "OS",
+      "Reb"
+    ]
+  },
+  {
+    "target_key": "BLK",
+    "target": "BLK%",
+    "position": "PG",
+    "file": "BLK_PG.pkl",
+    "features": [
+      "height",
+      "vertical",
+      "IDef",
+      "wingspan",
+      "PDef",
+      "Spd",
+      "weight",
+      "IQ"
+    ]
+  },
+  {
+    "target_key": "BLK",
+    "target": "BLK%",
+    "position": "SG",
+    "file": "BLK_SG.pkl",
+    "features": [
+      "height",
+      "IDef",
+      "wingspan",
+      "vertical",
+      "PDef",
+      "Spd",
+      "weight",
+      "OS"
+    ]
+  },
+  {
+    "target_key": "BLK",
+    "target": "BLK%",
+    "position": "SF",
+    "file": "BLK_SF.pkl",
+    "features": [
+      "height",
+      "vertical",
+      "IDef",
+      "wingspan",
+      "Reb",
+      "PDef",
+      "Pass",
+      "Str"
+    ]
+  },
+  {
+    "target_key": "BLK",
+    "target": "BLK%",
+    "position": "PF",
+    "file": "BLK_PF.pkl",
+    "features": [
+      "IDef",
+      "height",
+      "wingspan",
+      "vertical",
+      "weight",
+      "Spd",
+      "Pass",
+      "PDef"
+    ]
+  },
+  {
+    "target_key": "BLK",
+    "target": "BLK%",
+    "position": "C",
+    "file": "BLK_C.pkl",
+    "features": [
+      "height",
+      "IDef",
+      "vertical",
+      "wingspan",
+      "weight",
+      "Spd",
+      "Pass",
+      "Fin"
+    ]
+  },
+  {
+    "target_key": "AST_TO",
+    "target": "AST-TO",
+    "position": "PG",
+    "file": "AST_TO_PG.pkl",
+    "features": [
+      "Pass",
+      "IQ",
+      "Drv",
+      "Spd",
+      "Hnd",
+      "Sta",
+      "PDef",
+      "IDef"
+    ]
+  },
+  {
+    "target_key": "AST_TO",
+    "target": "AST-TO",
+    "position": "SG",
+    "file": "AST_TO_SG.pkl",
+    "features": [
+      "Pass",
+      "IQ",
+      "Drv",
+      "Hnd",
+      "Spd",
+      "PDef",
+      "Sta",
+      "height"
+    ]
+  },
+  {
+    "target_key": "AST_TO",
+    "target": "AST-TO",
+    "position": "SF",
+    "file": "AST_TO_SF.pkl",
+    "features": [
+      "Pass",
+      "IQ",
+      "Drv",
+      "Hnd",
+      "Spd",
+      "OS",
+      "Sta",
+      "IS"
+    ]
+  },
+  {
+    "target_key": "AST_TO",
+    "target": "AST-TO",
+    "position": "PF",
+    "file": "AST_TO_PF.pkl",
+    "features": [
+      "Pass",
+      "IQ",
+      "IS",
+      "Drv",
+      "Hnd",
+      "Spd",
+      "Str",
+      "OS"
+    ]
+  },
+  {
+    "target_key": "AST_TO",
+    "target": "AST-TO",
+    "position": "C",
+    "file": "AST_TO_C.pkl",
+    "features": [
+      "Pass",
+      "IQ",
+      "IS",
+      "Drv",
+      "Hnd",
+      "OS",
+      "Str",
+      "Spd"
+    ]
+  }
+]

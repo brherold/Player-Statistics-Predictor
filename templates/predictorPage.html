@@ -104,6 +104,12 @@
       margin-top: 10px;
     }
 
+    .model-note {
+      color: var(--fg-muted);
+      font-size: 0.8em;
+      margin: 8px 0 0;
+    }
+
     .stats-table {
       width: 100%;
       border-collapse: collapse;
@@ -253,22 +259,13 @@
         C
       {% endif %}
     </p>
-
     <div class="table-container">
       <table class="stats-table">
         <thead>
           <tr>
             {% for stat in stats.keys() %}
-              {% if stat == "OPM" %}
-                <th title="Offensive Plus-Minus: Measures a player's offensive impact per 100 possessions above the average player.">
-                  {{ stat }}<span>ℹ️</span>
-                </th>
-              {% elif stat == "DPM" %}
-                <th title="Defensive Plus-Minus: Measures a player's defensive impact per 100 possessions above the average player.">
-                  {{ stat }}<span>ℹ️</span>
-                </th>
-              {% elif stat == "EPM" %}
-                <th title="Estimated Plus-Minus: Measures a player's total impact per 100 possessions above the average player.">
+              {% if stat in ["OPM+", "DPM+", "EPM+"] and stat_tooltips and stat_tooltips.get(stat) %}
+                <th title="{{ stat_tooltips.get(stat) }}">
                   {{ stat }}<span>ℹ️</span>
                 </th>
               {% else %}
@@ -297,8 +294,8 @@
         </tbody>
         
       </table>
-      <p>Per 56 Poss</p>
-      
+      <p class="model-note">Percentiles compare against the historical player pool. Lower is better for O2P%, O3P%.</p>
+      <p>Per 56 Possessions</p>
       
       <a href="{{ url_for('home') }}" class="home-button">Home</a>
       

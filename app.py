@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for
 
-from scripts.flaskGetPredictedStats import *
+from scripts.flaskGetPredictedStatsV2 import givePlayerStats, STAT_TOOLTIPS, MODEL_VERSION
 from scripts.TeamEPMContent.getTeamPlayerStatsFlask import *
 from scripts.flaskBoxScore import build_box_score_context
 import time
@@ -64,7 +64,9 @@ def home():
                         player_url=player_url,
                         player_name=player_name,
                         position=position,
-                        stats=predicted_stats
+                        stats=predicted_stats,
+                        stat_tooltips=STAT_TOOLTIPS,
+                        model_version=MODEL_VERSION
                     )
                 elif mode == "boxscore":
                     return render_template("error.html", error="Advanced Box Score mode only supports file upload.")
@@ -83,7 +85,9 @@ def home():
                         player_url=player_url,
                         player_name=player_name,
                         position=position,
-                        stats=predicted_stats
+                        stats=predicted_stats,
+                        stat_tooltips=STAT_TOOLTIPS,
+                        model_version=MODEL_VERSION
                     )
                 elif mode == "boxscore":
                     # Process game HTML -> advanced box score page

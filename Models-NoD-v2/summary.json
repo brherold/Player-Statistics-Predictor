@@ -1,0 +1,1728 @@
+{
+  "schema_version": 2,
+  "seasons": [
+    2050,
+    2051,
+    2052,
+    2053,
+    2054,
+    2055
+  ],
+  "train_seasons": [
+    2050,
+    2051,
+    2052,
+    2053
+  ],
+  "validation_season": 2054,
+  "test_season": 2055,
+  "position_columns_used_for_split": {
+    "PG": "PG_Min",
+    "SG": "SG_Min",
+    "SF": "SF_Min",
+    "PF": "PF_Min",
+    "C": "C_Min"
+  },
+  "positions": [
+    "PG",
+    "SG",
+    "SF",
+    "PF",
+    "C"
+  ],
+  "skill_features": [
+    "height",
+    "weight",
+    "wingspan",
+    "vertical",
+    "IS",
+    "OS",
+    "Rng",
+    "Fin",
+    "Reb",
+    "IDef",
+    "PDef",
+    "IQ",
+    "Pass",
+    "Hnd",
+    "Drv",
+    "Str",
+    "Spd",
+    "Sta"
+  ],
+  "excluded_non_predictors": [
+    "Pos",
+    "Class",
+    "POT",
+    "Stars",
+    "SI"
+  ],
+  "excluded_reason": "Pos is the split key; Class/POT/Stars are not skill attributes; SI is the sum of skill ratings",
+  "targets": [
+    {
+      "key": "Rim",
+      "display": "Rim%",
+      "column": "Rim_P",
+      "denominator": "Rim_A",
+      "y_min": 0.0,
+      "y_max": 1.0,
+      "weight_kind": "attempts",
+      "clip_min": 0.0,
+      "clip_max": 1.0,
+      "transforms": [
+        "raw",
+        "logit"
+      ],
+      "notes": ""
+    },
+    {
+      "key": "Mid",
+      "display": "Mid%",
+      "column": "Mid_P",
+      "denominator": "Mid_A",
+      "y_min": 0.0,
+      "y_max": 1.0,
+      "weight_kind": "attempts",
+      "clip_min": 0.0,
+      "clip_max": 1.0,
+      "transforms": [
+        "raw",
+        "logit"
+      ],
+      "notes": ""
+    },
+    {
+      "key": "3P",
+      "display": "3P%",
+      "column": "_3P_P",
+      "denominator": "_3P_A",
+      "y_min": 0.0,
+      "y_max": 1.0,
+      "weight_kind": "attempts",
+      "clip_min": 0.0,
+      "clip_max": 1.0,
+      "transforms": [
+        "raw",
+        "logit"
+      ],
+      "notes": ""
+    },
+    {
+      "key": "FT",
+      "display": "FT%",
+      "column": "FT_P",
+      "denominator": "FT_A",
+      "y_min": 0.0,
+      "y_max": 1.0,
+      "weight_kind": "attempts",
+      "clip_min": 0.0,
+      "clip_max": 1.0,
+      "transforms": [
+        "raw",
+        "logit"
+      ],
+      "notes": ""
+    },
+    {
+      "key": "O2P",
+      "display": "O2P%",
+      "column": "O_2P_P",
+      "denominator": "O_2P_A",
+      "y_min": 0.0,
+      "y_max": 1.0,
+      "weight_kind": "attempts",
+      "clip_min": 0.0,
+      "clip_max": 1.0,
+      "transforms": [
+        "raw",
+        "logit"
+      ],
+      "notes": "Opponent 2P% on shots attributed to the defender."
+    },
+    {
+      "key": "O3P",
+      "display": "O3P%",
+      "column": "O_3P_P",
+      "denominator": "O_3P_A",
+      "y_min": 0.0,
+      "y_max": 1.0,
+      "weight_kind": "attempts",
+      "clip_min": 0.0,
+      "clip_max": 1.0,
+      "transforms": [
+        "raw",
+        "logit"
+      ],
+      "notes": "Opponent 3P% on shots attributed to the defender."
+    },
+    {
+      "key": "TRB",
+      "display": "TRB%",
+      "column": "TRB_P",
+      "denominator": null,
+      "y_min": 0.0,
+      "y_max": 50.0,
+      "weight_kind": "minutes",
+      "clip_min": 0.0,
+      "clip_max": 50.0,
+      "transforms": [
+        "raw"
+      ],
+      "notes": ""
+    },
+    {
+      "key": "AST",
+      "display": "AST%",
+      "column": "AST_P",
+      "denominator": null,
+      "y_min": 0.0,
+      "y_max": 80.0,
+      "weight_kind": "minutes",
+      "clip_min": 0.0,
+      "clip_max": 80.0,
+      "transforms": [
+        "raw"
+      ],
+      "notes": ""
+    },
+    {
+      "key": "TOV",
+      "display": "TOV%",
+      "column": "TO_P",
+      "denominator": null,
+      "y_min": 0.0,
+      "y_max": 100.0,
+      "weight_kind": "minutes",
+      "clip_min": 0.0,
+      "clip_max": 100.0,
+      "transforms": [
+        "raw"
+      ],
+      "notes": ""
+    },
+    {
+      "key": "STL",
+      "display": "STL%",
+      "column": "STL_P",
+      "denominator": null,
+      "y_min": 0.0,
+      "y_max": 20.0,
+      "weight_kind": "minutes",
+      "clip_min": 0.0,
+      "clip_max": 20.0,
+      "transforms": [
+        "raw"
+      ],
+      "notes": ""
+    },
+    {
+      "key": "BLK",
+      "display": "BLK%",
+      "column": "BLK_P",
+      "denominator": null,
+      "y_min": 0.0,
+      "y_max": 30.0,
+      "weight_kind": "minutes",
+      "clip_min": 0.0,
+      "clip_max": 30.0,
+      "transforms": [
+        "raw"
+      ],
+      "notes": ""
+    },
+    {
+      "key": "AST_TO",
+      "display": "AST-TO",
+      "column": "AST_TO",
+      "denominator": null,
+      "y_min": 0.0,
+      "y_max": 10.0,
+      "weight_kind": "turnovers",
+      "clip_min": 0.0,
+      "clip_max": 10.0,
+      "transforms": [
+        "raw"
+      ],
+      "notes": ""
+    }
+  ],
+  "top_k_features": 8,
+  "alpha_grid": [
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0
+  ],
+  "metrics_by_target": [
+    {
+      "target_key": "3P",
+      "target": "3P%",
+      "positions": 5,
+      "test_r2_selected": 0.1354,
+      "test_mae_selected": 0.04204,
+      "test_r2_all": 0.13557999999999998
+    },
+    {
+      "target_key": "AST",
+      "target": "AST%",
+      "positions": 5,
+      "test_r2_selected": 0.50084,
+      "test_mae_selected": 2.10264,
+      "test_r2_all": 0.5090399999999999
+    },
+    {
+      "target_key": "AST_TO",
+      "target": "AST-TO",
+      "positions": 5,
+      "test_r2_selected": 0.55388,
+      "test_mae_selected": 0.20082,
+      "test_r2_all": 0.55558
+    },
+    {
+      "target_key": "BLK",
+      "target": "BLK%",
+      "positions": 5,
+      "test_r2_selected": 0.21588,
+      "test_mae_selected": 0.4925,
+      "test_r2_all": 0.21454
+    },
+    {
+      "target_key": "FT",
+      "target": "FT%",
+      "positions": 5,
+      "test_r2_selected": 0.4561,
+      "test_mae_selected": 0.05464,
+      "test_r2_all": 0.45558
+    },
+    {
+      "target_key": "Mid",
+      "target": "Mid%",
+      "positions": 5,
+      "test_r2_selected": 0.14646,
+      "test_mae_selected": 0.04402,
+      "test_r2_all": 0.1472
+    },
+    {
+      "target_key": "O2P",
+      "target": "O2P%",
+      "positions": 5,
+      "test_r2_selected": 0.16172,
+      "test_mae_selected": 0.03696,
+      "test_r2_all": 0.16355999999999998
+    },
+    {
+      "target_key": "O3P",
+      "target": "O3P%",
+      "positions": 5,
+      "test_r2_selected": 0.09114,
+      "test_mae_selected": 0.04858,
+      "test_r2_all": 0.09118000000000001
+    },
+    {
+      "target_key": "Rim",
+      "target": "Rim%",
+      "positions": 5,
+      "test_r2_selected": 0.1656,
+      "test_mae_selected": 0.0465,
+      "test_r2_all": 0.17464
+    },
+    {
+      "target_key": "STL",
+      "target": "STL%",
+      "positions": 5,
+      "test_r2_selected": 0.26012,
+      "test_mae_selected": 0.50414,
+      "test_r2_all": 0.2632
+    },
+    {
+      "target_key": "TOV",
+      "target": "TOV%",
+      "positions": 5,
+      "test_r2_selected": 0.4558,
+      "test_mae_selected": 3.35456,
+      "test_r2_all": 0.46088000000000007
+    },
+    {
+      "target_key": "TRB",
+      "target": "TRB%",
+      "positions": 5,
+      "test_r2_selected": 0.5503600000000001,
+      "test_mae_selected": 1.05476,
+      "test_r2_all": 0.5562799999999999
+    }
+  ],
+  "primary_skills_by_target": {
+    "3P": [
+      {
+        "feature": "Rng",
+        "mean_relative_importance": 0.4224
+      },
+      {
+        "feature": "OS",
+        "mean_relative_importance": 0.3486
+      },
+      {
+        "feature": "Spd",
+        "mean_relative_importance": 0.1446
+      },
+      {
+        "feature": "height",
+        "mean_relative_importance": 0.0329
+      },
+      {
+        "feature": "Sta",
+        "mean_relative_importance": 0.0181
+      },
+      {
+        "feature": "wingspan",
+        "mean_relative_importance": 0.0088
+      },
+      {
+        "feature": "IQ",
+        "mean_relative_importance": 0.0046
+      },
+      {
+        "feature": "IS",
+        "mean_relative_importance": 0.003
+      }
+    ],
+    "AST": [
+      {
+        "feature": "Pass",
+        "mean_relative_importance": 0.6821
+      },
+      {
+        "feature": "IQ",
+        "mean_relative_importance": 0.1154
+      },
+      {
+        "feature": "IS",
+        "mean_relative_importance": 0.076
+      },
+      {
+        "feature": "Drv",
+        "mean_relative_importance": 0.0453
+      },
+      {
+        "feature": "OS",
+        "mean_relative_importance": 0.0282
+      },
+      {
+        "feature": "Spd",
+        "mean_relative_importance": 0.0153
+      },
+      {
+        "feature": "height",
+        "mean_relative_importance": 0.0092
+      },
+      {
+        "feature": "Hnd",
+        "mean_relative_importance": 0.0072
+      }
+    ],
+    "AST_TO": [
+      {
+        "feature": "Pass",
+        "mean_relative_importance": 0.6622
+      },
+      {
+        "feature": "IQ",
+        "mean_relative_importance": 0.1927
+      },
+      {
+        "feature": "IS",
+        "mean_relative_importance": 0.046
+      },
+      {
+        "feature": "Drv",
+        "mean_relative_importance": 0.0407
+      },
+      {
+        "feature": "Hnd",
+        "mean_relative_importance": 0.0219
+      },
+      {
+        "feature": "Spd",
+        "mean_relative_importance": 0.0155
+      },
+      {
+        "feature": "OS",
+        "mean_relative_importance": 0.0046
+      },
+      {
+        "feature": "Sta",
+        "mean_relative_importance": 0.0043
+      }
+    ],
+    "BLK": [
+      {
+        "feature": "height",
+        "mean_relative_importance": 0.3587
+      },
+      {
+        "feature": "IDef",
+        "mean_relative_importance": 0.2233
+      },
+      {
+        "feature": "vertical",
+        "mean_relative_importance": 0.1788
+      },
+      {
+        "feature": "wingspan",
+        "mean_relative_importance": 0.1473
+      },
+      {
+        "feature": "PDef",
+        "mean_relative_importance": 0.0316
+      },
+      {
+        "feature": "weight",
+        "mean_relative_importance": 0.0244
+      },
+      {
+        "feature": "Spd",
+        "mean_relative_importance": 0.0176
+      },
+      {
+        "feature": "Pass",
+        "mean_relative_importance": 0.0035
+      }
+    ],
+    "FT": [
+      {
+        "feature": "OS",
+        "mean_relative_importance": 0.9912
+      },
+      {
+        "feature": "Sta",
+        "mean_relative_importance": 0.0052
+      },
+      {
+        "feature": "IDef",
+        "mean_relative_importance": 0.0004
+      },
+      {
+        "feature": "height",
+        "mean_relative_importance": 0.0004
+      },
+      {
+        "feature": "weight",
+        "mean_relative_importance": 0.0004
+      },
+      {
+        "feature": "Fin",
+        "mean_relative_importance": 0.0003
+      },
+      {
+        "feature": "Reb",
+        "mean_relative_importance": 0.0003
+      },
+      {
+        "feature": "Spd",
+        "mean_relative_importance": 0.0003
+      }
+    ],
+    "Mid": [
+      {
+        "feature": "OS",
+        "mean_relative_importance": 0.5987
+      },
+      {
+        "feature": "IS",
+        "mean_relative_importance": 0.2195
+      },
+      {
+        "feature": "height",
+        "mean_relative_importance": 0.0688
+      },
+      {
+        "feature": "Spd",
+        "mean_relative_importance": 0.0515
+      },
+      {
+        "feature": "Rng",
+        "mean_relative_importance": 0.0258
+      },
+      {
+        "feature": "Sta",
+        "mean_relative_importance": 0.0079
+      },
+      {
+        "feature": "Drv",
+        "mean_relative_importance": 0.0063
+      },
+      {
+        "feature": "Hnd",
+        "mean_relative_importance": 0.0045
+      }
+    ],
+    "O2P": [
+      {
+        "feature": "IDef",
+        "mean_relative_importance": 0.4493
+      },
+      {
+        "feature": "PDef",
+        "mean_relative_importance": 0.1811
+      },
+      {
+        "feature": "height",
+        "mean_relative_importance": 0.1574
+      },
+      {
+        "feature": "Spd",
+        "mean_relative_importance": 0.0879
+      },
+      {
+        "feature": "vertical",
+        "mean_relative_importance": 0.0312
+      },
+      {
+        "feature": "wingspan",
+        "mean_relative_importance": 0.0282
+      },
+      {
+        "feature": "Sta",
+        "mean_relative_importance": 0.0206
+      },
+      {
+        "feature": "Reb",
+        "mean_relative_importance": 0.0143
+      }
+    ],
+    "O3P": [
+      {
+        "feature": "PDef",
+        "mean_relative_importance": 0.7992
+      },
+      {
+        "feature": "Spd",
+        "mean_relative_importance": 0.1006
+      },
+      {
+        "feature": "height",
+        "mean_relative_importance": 0.023
+      },
+      {
+        "feature": "vertical",
+        "mean_relative_importance": 0.0172
+      },
+      {
+        "feature": "Sta",
+        "mean_relative_importance": 0.0093
+      },
+      {
+        "feature": "IQ",
+        "mean_relative_importance": 0.0081
+      },
+      {
+        "feature": "Pass",
+        "mean_relative_importance": 0.0061
+      },
+      {
+        "feature": "OS",
+        "mean_relative_importance": 0.006
+      }
+    ],
+    "Rim": [
+      {
+        "feature": "height",
+        "mean_relative_importance": 0.2403
+      },
+      {
+        "feature": "Fin",
+        "mean_relative_importance": 0.2007
+      },
+      {
+        "feature": "Spd",
+        "mean_relative_importance": 0.1317
+      },
+      {
+        "feature": "vertical",
+        "mean_relative_importance": 0.1312
+      },
+      {
+        "feature": "IS",
+        "mean_relative_importance": 0.088
+      },
+      {
+        "feature": "Drv",
+        "mean_relative_importance": 0.059
+      },
+      {
+        "feature": "wingspan",
+        "mean_relative_importance": 0.0585
+      },
+      {
+        "feature": "Pass",
+        "mean_relative_importance": 0.0134
+      }
+    ],
+    "STL": [
+      {
+        "feature": "Spd",
+        "mean_relative_importance": 0.4156
+      },
+      {
+        "feature": "PDef",
+        "mean_relative_importance": 0.2084
+      },
+      {
+        "feature": "IDef",
+        "mean_relative_importance": 0.1448
+      },
+      {
+        "feature": "IQ",
+        "mean_relative_importance": 0.1428
+      },
+      {
+        "feature": "wingspan",
+        "mean_relative_importance": 0.0672
+      },
+      {
+        "feature": "Reb",
+        "mean_relative_importance": 0.0054
+      },
+      {
+        "feature": "Sta",
+        "mean_relative_importance": 0.004
+      },
+      {
+        "feature": "Fin",
+        "mean_relative_importance": 0.0034
+      }
+    ],
+    "TOV": [
+      {
+        "feature": "OS",
+        "mean_relative_importance": 0.4317
+      },
+      {
+        "feature": "IS",
+        "mean_relative_importance": 0.2496
+      },
+      {
+        "feature": "Spd",
+        "mean_relative_importance": 0.0883
+      },
+      {
+        "feature": "Rng",
+        "mean_relative_importance": 0.0539
+      },
+      {
+        "feature": "Drv",
+        "mean_relative_importance": 0.0489
+      },
+      {
+        "feature": "IQ",
+        "mean_relative_importance": 0.0421
+      },
+      {
+        "feature": "Hnd",
+        "mean_relative_importance": 0.0399
+      },
+      {
+        "feature": "Pass",
+        "mean_relative_importance": 0.0115
+      }
+    ],
+    "TRB": [
+      {
+        "feature": "Reb",
+        "mean_relative_importance": 0.833
+      },
+      {
+        "feature": "height",
+        "mean_relative_importance": 0.0426
+      },
+      {
+        "feature": "Str",
+        "mean_relative_importance": 0.0237
+      },
+      {
+        "feature": "Sta",
+        "mean_relative_importance": 0.0214
+      },
+      {
+        "feature": "Pass",
+        "mean_relative_importance": 0.0185
+      },
+      {
+        "feature": "vertical",
+        "mean_relative_importance": 0.0184
+      },
+      {
+        "feature": "wingspan",
+        "mean_relative_importance": 0.0124
+      },
+      {
+        "feature": "PDef",
+        "mean_relative_importance": 0.0103
+      }
+    ]
+  },
+  "skipped": [],
+  "artifacts": [
+    {
+      "target_key": "Rim",
+      "target": "Rim%",
+      "position": "PG",
+      "file": "Rim_PG.pkl",
+      "features": [
+        "Fin",
+        "Drv",
+        "height",
+        "Spd",
+        "vertical",
+        "IS",
+        "wingspan",
+        "Pass"
+      ]
+    },
+    {
+      "target_key": "Rim",
+      "target": "Rim%",
+      "position": "SG",
+      "file": "Rim_SG.pkl",
+      "features": [
+        "Fin",
+        "Spd",
+        "Drv",
+        "IS",
+        "vertical",
+        "Pass",
+        "height",
+        "PDef"
+      ]
+    },
+    {
+      "target_key": "Rim",
+      "target": "Rim%",
+      "position": "SF",
+      "file": "Rim_SF.pkl",
+      "features": [
+        "height",
+        "Spd",
+        "vertical",
+        "wingspan",
+        "Fin",
+        "IS",
+        "IDef",
+        "Str"
+      ]
+    },
+    {
+      "target_key": "Rim",
+      "target": "Rim%",
+      "position": "PF",
+      "file": "Rim_PF.pkl",
+      "features": [
+        "height",
+        "vertical",
+        "IS",
+        "wingspan",
+        "Spd",
+        "Fin",
+        "weight",
+        "Sta"
+      ]
+    },
+    {
+      "target_key": "Rim",
+      "target": "Rim%",
+      "position": "C",
+      "file": "Rim_C.pkl",
+      "features": [
+        "height",
+        "vertical",
+        "IS",
+        "wingspan",
+        "Str",
+        "OS",
+        "IDef",
+        "Reb"
+      ]
+    },
+    {
+      "target_key": "Mid",
+      "target": "Mid%",
+      "position": "PG",
+      "file": "Mid_PG.pkl",
+      "features": [
+        "OS",
+        "Spd",
+        "Drv",
+        "Rng",
+        "Sta",
+        "Hnd",
+        "height",
+        "wingspan"
+      ]
+    },
+    {
+      "target_key": "Mid",
+      "target": "Mid%",
+      "position": "SG",
+      "file": "Mid_SG.pkl",
+      "features": [
+        "OS",
+        "Spd",
+        "Rng",
+        "Hnd",
+        "Sta",
+        "Drv",
+        "height",
+        "IS"
+      ]
+    },
+    {
+      "target_key": "Mid",
+      "target": "Mid%",
+      "position": "SF",
+      "file": "Mid_SF.pkl",
+      "features": [
+        "OS",
+        "Spd",
+        "height",
+        "Rng",
+        "IS",
+        "Sta",
+        "Pass",
+        "IQ"
+      ]
+    },
+    {
+      "target_key": "Mid",
+      "target": "Mid%",
+      "position": "PF",
+      "file": "Mid_PF.pkl",
+      "features": [
+        "IS",
+        "OS",
+        "height",
+        "Spd",
+        "Rng",
+        "Sta",
+        "IQ",
+        "Hnd"
+      ]
+    },
+    {
+      "target_key": "Mid",
+      "target": "Mid%",
+      "position": "C",
+      "file": "Mid_C.pkl",
+      "features": [
+        "IS",
+        "height",
+        "OS",
+        "Spd",
+        "Rng",
+        "vertical",
+        "wingspan",
+        "IQ"
+      ]
+    },
+    {
+      "target_key": "3P",
+      "target": "3P%",
+      "position": "PG",
+      "file": "3P_PG.pkl",
+      "features": [
+        "Rng",
+        "OS",
+        "Spd",
+        "Sta",
+        "weight",
+        "Hnd",
+        "Pass",
+        "height"
+      ]
+    },
+    {
+      "target_key": "3P",
+      "target": "3P%",
+      "position": "SG",
+      "file": "3P_SG.pkl",
+      "features": [
+        "Rng",
+        "OS",
+        "Spd",
+        "height",
+        "IQ",
+        "Sta",
+        "Reb",
+        "Fin"
+      ]
+    },
+    {
+      "target_key": "3P",
+      "target": "3P%",
+      "position": "SF",
+      "file": "3P_SF.pkl",
+      "features": [
+        "Rng",
+        "OS",
+        "Spd",
+        "height",
+        "Sta",
+        "IQ",
+        "PDef",
+        "Str"
+      ]
+    },
+    {
+      "target_key": "3P",
+      "target": "3P%",
+      "position": "PF",
+      "file": "3P_PF.pkl",
+      "features": [
+        "Rng",
+        "OS",
+        "Spd",
+        "height",
+        "wingspan",
+        "Sta",
+        "IS",
+        "Pass"
+      ]
+    },
+    {
+      "target_key": "3P",
+      "target": "3P%",
+      "position": "C",
+      "file": "3P_C.pkl",
+      "features": [
+        "Rng",
+        "OS",
+        "Spd",
+        "Sta",
+        "Str",
+        "IQ",
+        "IS",
+        "Fin"
+      ]
+    },
+    {
+      "target_key": "FT",
+      "target": "FT%",
+      "position": "PG",
+      "file": "FT_PG.pkl",
+      "features": [
+        "OS",
+        "Sta",
+        "wingspan",
+        "Spd",
+        "Hnd",
+        "IS",
+        "Rng",
+        "IDef"
+      ]
+    },
+    {
+      "target_key": "FT",
+      "target": "FT%",
+      "position": "SG",
+      "file": "FT_SG.pkl",
+      "features": [
+        "OS",
+        "Sta",
+        "height",
+        "Drv",
+        "Fin",
+        "PDef",
+        "Spd",
+        "Reb"
+      ]
+    },
+    {
+      "target_key": "FT",
+      "target": "FT%",
+      "position": "SF",
+      "file": "FT_SF.pkl",
+      "features": [
+        "OS",
+        "Sta",
+        "weight",
+        "Spd",
+        "Fin",
+        "Rng",
+        "Str",
+        "height"
+      ]
+    },
+    {
+      "target_key": "FT",
+      "target": "FT%",
+      "position": "PF",
+      "file": "FT_PF.pkl",
+      "features": [
+        "OS",
+        "Sta",
+        "Reb",
+        "IDef",
+        "PDef",
+        "Hnd",
+        "Fin",
+        "Spd"
+      ]
+    },
+    {
+      "target_key": "FT",
+      "target": "FT%",
+      "position": "C",
+      "file": "FT_C.pkl",
+      "features": [
+        "OS",
+        "Sta",
+        "height",
+        "Pass",
+        "Str",
+        "Fin",
+        "IDef",
+        "IS"
+      ]
+    },
+    {
+      "target_key": "O2P",
+      "target": "O2P%",
+      "position": "PG",
+      "file": "O2P_PG.pkl",
+      "features": [
+        "PDef",
+        "IDef",
+        "height",
+        "Spd",
+        "Sta",
+        "vertical",
+        "Reb",
+        "IQ"
+      ]
+    },
+    {
+      "target_key": "O2P",
+      "target": "O2P%",
+      "position": "SG",
+      "file": "O2P_SG.pkl",
+      "features": [
+        "PDef",
+        "IDef",
+        "height",
+        "Spd",
+        "Sta",
+        "wingspan",
+        "Reb",
+        "vertical"
+      ]
+    },
+    {
+      "target_key": "O2P",
+      "target": "O2P%",
+      "position": "SF",
+      "file": "O2P_SF.pkl",
+      "features": [
+        "IDef",
+        "PDef",
+        "height",
+        "Spd",
+        "vertical",
+        "Reb",
+        "Sta",
+        "wingspan"
+      ]
+    },
+    {
+      "target_key": "O2P",
+      "target": "O2P%",
+      "position": "PF",
+      "file": "O2P_PF.pkl",
+      "features": [
+        "IDef",
+        "height",
+        "vertical",
+        "wingspan",
+        "Spd",
+        "weight",
+        "Sta",
+        "IQ"
+      ]
+    },
+    {
+      "target_key": "O2P",
+      "target": "O2P%",
+      "position": "C",
+      "file": "O2P_C.pkl",
+      "features": [
+        "IDef",
+        "height",
+        "vertical",
+        "wingspan",
+        "Spd",
+        "Reb",
+        "Sta",
+        "weight"
+      ]
+    },
+    {
+      "target_key": "O3P",
+      "target": "O3P%",
+      "position": "PG",
+      "file": "O3P_PG.pkl",
+      "features": [
+        "PDef",
+        "Spd",
+        "IQ",
+        "Sta",
+        "height",
+        "Hnd",
+        "Reb",
+        "vertical"
+      ]
+    },
+    {
+      "target_key": "O3P",
+      "target": "O3P%",
+      "position": "SG",
+      "file": "O3P_SG.pkl",
+      "features": [
+        "PDef",
+        "Spd",
+        "OS",
+        "height",
+        "Rng",
+        "Sta",
+        "wingspan",
+        "Pass"
+      ]
+    },
+    {
+      "target_key": "O3P",
+      "target": "O3P%",
+      "position": "SF",
+      "file": "O3P_SF.pkl",
+      "features": [
+        "PDef",
+        "Spd",
+        "IS",
+        "Sta",
+        "height",
+        "Drv",
+        "OS",
+        "IQ"
+      ]
+    },
+    {
+      "target_key": "O3P",
+      "target": "O3P%",
+      "position": "PF",
+      "file": "O3P_PF.pkl",
+      "features": [
+        "PDef",
+        "Spd",
+        "vertical",
+        "Hnd",
+        "IQ",
+        "Reb",
+        "IDef",
+        "weight"
+      ]
+    },
+    {
+      "target_key": "O3P",
+      "target": "O3P%",
+      "position": "C",
+      "file": "O3P_C.pkl",
+      "features": [
+        "PDef",
+        "Spd",
+        "height",
+        "vertical",
+        "Pass",
+        "IDef",
+        "Str",
+        "Sta"
+      ]
+    },
+    {
+      "target_key": "TRB",
+      "target": "TRB%",
+      "position": "PG",
+      "file": "TRB_PG.pkl",
+      "features": [
+        "Reb",
+        "height",
+        "vertical",
+        "PDef",
+        "wingspan",
+        "Sta",
+        "Spd",
+        "Str"
+      ]
+    },
+    {
+      "target_key": "TRB",
+      "target": "TRB%",
+      "position": "SG",
+      "file": "TRB_SG.pkl",
+      "features": [
+        "Reb",
+        "height",
+        "Pass",
+        "PDef",
+        "Str",
+        "Sta",
+        "vertical",
+        "wingspan"
+      ]
+    },
+    {
+      "target_key": "TRB",
+      "target": "TRB%",
+      "position": "SF",
+      "file": "TRB_SF.pkl",
+      "features": [
+        "Reb",
+        "height",
+        "vertical",
+        "Pass",
+        "Str",
+        "Sta",
+        "wingspan",
+        "Rng"
+      ]
+    },
+    {
+      "target_key": "TRB",
+      "target": "TRB%",
+      "position": "PF",
+      "file": "TRB_PF.pkl",
+      "features": [
+        "Reb",
+        "Str",
+        "Sta",
+        "wingspan",
+        "vertical",
+        "Pass",
+        "height",
+        "weight"
+      ]
+    },
+    {
+      "target_key": "TRB",
+      "target": "TRB%",
+      "position": "C",
+      "file": "TRB_C.pkl",
+      "features": [
+        "Reb",
+        "Str",
+        "Sta",
+        "vertical",
+        "height",
+        "Pass",
+        "wingspan",
+        "OS"
+      ]
+    },
+    {
+      "target_key": "AST",
+      "target": "AST%",
+      "position": "PG",
+      "file": "AST_PG.pkl",
+      "features": [
+        "Pass",
+        "IQ",
+        "Drv",
+        "Spd",
+        "height",
+        "Sta",
+        "IS",
+        "Fin"
+      ]
+    },
+    {
+      "target_key": "AST",
+      "target": "AST%",
+      "position": "SG",
+      "file": "AST_SG.pkl",
+      "features": [
+        "Pass",
+        "IQ",
+        "Drv",
+        "Spd",
+        "OS",
+        "Hnd",
+        "IS",
+        "Fin"
+      ]
+    },
+    {
+      "target_key": "AST",
+      "target": "AST%",
+      "position": "SF",
+      "file": "AST_SF.pkl",
+      "features": [
+        "Pass",
+        "IQ",
+        "OS",
+        "Drv",
+        "Spd",
+        "height",
+        "Hnd",
+        "IS"
+      ]
+    },
+    {
+      "target_key": "AST",
+      "target": "AST%",
+      "position": "PF",
+      "file": "AST_PF.pkl",
+      "features": [
+        "Pass",
+        "IS",
+        "IQ",
+        "OS",
+        "Drv",
+        "Str",
+        "IDef",
+        "Spd"
+      ]
+    },
+    {
+      "target_key": "AST",
+      "target": "AST%",
+      "position": "C",
+      "file": "AST_C.pkl",
+      "features": [
+        "Pass",
+        "IS",
+        "IQ",
+        "OS",
+        "Drv",
+        "height",
+        "Str",
+        "vertical"
+      ]
+    },
+    {
+      "target_key": "TOV",
+      "target": "TOV%",
+      "position": "PG",
+      "file": "TOV_PG.pkl",
+      "features": [
+        "OS",
+        "Spd",
+        "Drv",
+        "Hnd",
+        "Rng",
+        "IQ",
+        "Pass",
+        "IS"
+      ]
+    },
+    {
+      "target_key": "TOV",
+      "target": "TOV%",
+      "position": "SG",
+      "file": "TOV_SG.pkl",
+      "features": [
+        "OS",
+        "Rng",
+        "Spd",
+        "Hnd",
+        "Pass",
+        "IQ",
+        "IS",
+        "Drv"
+      ]
+    },
+    {
+      "target_key": "TOV",
+      "target": "TOV%",
+      "position": "SF",
+      "file": "TOV_SF.pkl",
+      "features": [
+        "OS",
+        "IQ",
+        "Rng",
+        "Spd",
+        "IS",
+        "Hnd",
+        "Sta",
+        "vertical"
+      ]
+    },
+    {
+      "target_key": "TOV",
+      "target": "TOV%",
+      "position": "PF",
+      "file": "TOV_PF.pkl",
+      "features": [
+        "IS",
+        "OS",
+        "IQ",
+        "Spd",
+        "Rng",
+        "Str",
+        "PDef",
+        "Sta"
+      ]
+    },
+    {
+      "target_key": "TOV",
+      "target": "TOV%",
+      "position": "C",
+      "file": "TOV_C.pkl",
+      "features": [
+        "IS",
+        "OS",
+        "IQ",
+        "Str",
+        "Spd",
+        "Sta",
+        "Hnd",
+        "vertical"
+      ]
+    },
+    {
+      "target_key": "STL",
+      "target": "STL%",
+      "position": "PG",
+      "file": "STL_PG.pkl",
+      "features": [
+        "Spd",
+        "PDef",
+        "IQ",
+        "wingspan",
+        "IDef",
+        "weight",
+        "height",
+        "Sta"
+      ]
+    },
+    {
+      "target_key": "STL",
+      "target": "STL%",
+      "position": "SG",
+      "file": "STL_SG.pkl",
+      "features": [
+        "Spd",
+        "PDef",
+        "IQ",
+        "wingspan",
+        "IDef",
+        "Sta",
+        "Reb",
+        "Fin"
+      ]
+    },
+    {
+      "target_key": "STL",
+      "target": "STL%",
+      "position": "SF",
+      "file": "STL_SF.pkl",
+      "features": [
+        "Spd",
+        "PDef",
+        "IQ",
+        "wingspan",
+        "IDef",
+        "Sta",
+        "Str",
+        "Reb"
+      ]
+    },
+    {
+      "target_key": "STL",
+      "target": "STL%",
+      "position": "PF",
+      "file": "STL_PF.pkl",
+      "features": [
+        "Spd",
+        "IDef",
+        "IQ",
+        "PDef",
+        "wingspan",
+        "Reb",
+        "Fin",
+        "weight"
+      ]
+    },
+    {
+      "target_key": "STL",
+      "target": "STL%",
+      "position": "C",
+      "file": "STL_C.pkl",
+      "features": [
+        "IDef",
+        "Spd",
+        "IQ",
+        "wingspan",
+        "PDef",
+        "Fin",
+        "OS",
+        "Reb"
+      ]
+    },
+    {
+      "target_key": "BLK",
+      "target": "BLK%",
+      "position": "PG",
+      "file": "BLK_PG.pkl",
+      "features": [
+        "height",
+        "vertical",
+        "IDef",
+        "wingspan",
+        "PDef",
+        "Spd",
+        "weight",
+        "IQ"
+      ]
+    },
+    {
+      "target_key": "BLK",
+      "target": "BLK%",
+      "position": "SG",
+      "file": "BLK_SG.pkl",
+      "features": [
+        "height",
+        "IDef",
+        "wingspan",
+        "vertical",
+        "PDef",
+        "Spd",
+        "weight",
+        "OS"
+      ]
+    },
+    {
+      "target_key": "BLK",
+      "target": "BLK%",
+      "position": "SF",
+      "file": "BLK_SF.pkl",
+      "features": [
+        "height",
+        "vertical",
+        "IDef",
+        "wingspan",
+        "Reb",
+        "PDef",
+        "Pass",
+        "Str"
+      ]
+    },
+    {
+      "target_key": "BLK",
+      "target": "BLK%",
+      "position": "PF",
+      "file": "BLK_PF.pkl",
+      "features": [
+        "IDef",
+        "height",
+        "wingspan",
+        "vertical",
+        "weight",
+        "Spd",
+        "Pass",
+        "PDef"
+      ]
+    },
+    {
+      "target_key": "BLK",
+      "target": "BLK%",
+      "position": "C",
+      "file": "BLK_C.pkl",
+      "features": [
+        "height",
+        "IDef",
+        "vertical",
+        "wingspan",
+        "weight",
+        "Spd",
+        "Pass",
+        "Fin"
+      ]
+    },
+    {
+      "target_key": "AST_TO",
+      "target": "AST-TO",
+      "position": "PG",
+      "file": "AST_TO_PG.pkl",
+      "features": [
+        "Pass",
+        "IQ",
+        "Drv",
+        "Spd",
+        "Hnd",
+        "Sta",
+        "PDef",
+        "IDef"
+      ]
+    },
+    {
+      "target_key": "AST_TO",
+      "target": "AST-TO",
+      "position": "SG",
+      "file": "AST_TO_SG.pkl",
+      "features": [
+        "Pass",
+        "IQ",
+        "Drv",
+        "Hnd",
+        "Spd",
+        "PDef",
+        "Sta",
+        "height"
+      ]
+    },
+    {
+      "target_key": "AST_TO",
+      "target": "AST-TO",
+      "position": "SF",
+      "file": "AST_TO_SF.pkl",
+      "features": [
+        "Pass",
+        "IQ",
+        "Drv",
+        "Hnd",
+        "Spd",
+        "OS",
+        "Sta",
+        "IS"
+      ]
+    },
+    {
+      "target_key": "AST_TO",
+      "target": "AST-TO",
+      "position": "PF",
+      "file": "AST_TO_PF.pkl",
+      "features": [
+        "Pass",
+        "IQ",
+        "IS",
+        "Drv",
+        "Hnd",
+        "Spd",
+        "Str",
+        "OS"
+      ]
+    },
+    {
+      "target_key": "AST_TO",
+      "target": "AST-TO",
+      "position": "C",
+      "file": "AST_TO_C.pkl",
+      "features": [
+        "Pass",
+        "IQ",
+        "IS",
+        "Drv",
+        "Hnd",
+        "OS",
+        "Str",
+        "Spd"
+      ]
+    }
+  ]
+}
