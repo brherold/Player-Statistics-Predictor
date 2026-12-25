@@ -1,6 +1,11 @@
 from flask import Flask, render_template, request, redirect, url_for
 
-from scripts.flaskGetPredictedStatsV2 import givePlayerStats, STAT_TOOLTIPS, MODEL_VERSION
+from scripts.flaskGetPredictedStatsV2 import (
+    givePlayerStatsAllPositions,
+    POSITIONS,
+    STAT_TOOLTIPS,
+    MODEL_VERSION,
+)
 from scripts.TeamEPMContent.getTeamPlayerStatsFlask import *
 from scripts.flaskBoxScore import build_box_score_context
 import time
@@ -49,7 +54,6 @@ def home():
         try:
             # Get the selected mode
             mode = request.form.get("mode")  # 'predict' or 'view'
-            position = request.form.get("position")  # only relevant for player
 
             file = request.files.get("htmlFile")
             url_input = request.form.get("url", "").strip()
@@ -57,14 +61,14 @@ def home():
             if url_input:
                 # Mode check: only allow URL input if player predictor
                 if mode == "predict":
-                    player_name, predicted_stats, playerID = givePlayerStats(url_input, position)
+                    player_name, positions_stats, playerID = givePlayerStatsAllPositions(url_input)
                     player_url = f"https://onlinecollegebasketball.org/player/{playerID}"
                     return render_template(
                         "predictorPage.html",
                         player_url=player_url,
                         player_name=player_name,
-                        position=position,
-                        stats=predicted_stats,
+                        positions=POSITIONS,
+                        positions_stats=positions_stats,
                         stat_tooltips=STAT_TOOLTIPS,
                         model_version=MODEL_VERSION
                     )
@@ -78,14 +82,14 @@ def home():
 
                 if mode == "predict":
                     # Process player HTML
-                    player_name, predicted_stats, playerID = givePlayerStats(file_content, position, from_file=True)
+                    player_name, positions_stats, playerID = givePlayerStatsAllPositions(file_content, from_file=True)
                     player_url = f"https://onlinecollegebasketball.org/player/{playerID}"
                     return render_template(
                         "predictorPage.html",
                         player_url=player_url,
                         player_name=player_name,
-                        position=position,
-                        stats=predicted_stats,
+                        positions=POSITIONS,
+                        positions_stats=positions_stats,
                         stat_tooltips=STAT_TOOLTIPS,
                         model_version=MODEL_VERSION
                     )

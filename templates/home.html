@@ -287,18 +287,6 @@
         </label>
       </div>
 
-      <!-- POSITION SECTION (shown only in predict mode) -->
-      <div id="position-section">
-        <p>Select Player Position</p>
-        <div class="radio-group">
-          <label><input type="radio" name="position" value="PG" checked /> PG</label>
-          <label><input type="radio" name="position" value="SG" /> SG</label>
-          <label><input type="radio" name="position" value="SF" /> SF</label>
-          <label><input type="radio" name="position" value="PF" /> PF</label>
-          <label><input type="radio" name="position" value="C" /> C</label>
-        </div>
-      </div>
-
       <!-- FILE UPLOAD -->
       <div class="form-group">
         <p id="file-upload-text">Upload the Saved Player HTML file</p>
@@ -328,13 +316,9 @@
   <script>
     function updateMode() {
       const mode = document.querySelector('input[name="mode"]:checked').value;
-      const positionSection = document.getElementById("position-section");
       const fileUploadText = document.getElementById("file-upload-text");
       const instruction1 = document.getElementById("instruction-1");
       const examplesBox = document.getElementById("examples-box");
-
-      // Show/hide position section
-      positionSection.style.display = (mode === "predict") ? "block" : "none";
 
       // Update file upload text and instructions based on mode
       if (mode === "predict") {

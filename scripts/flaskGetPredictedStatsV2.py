@@ -22,6 +22,7 @@ from scripts.pygetPlayerSkills import flask_get_player_info
 
 MODEL_DIR = Path(__file__).resolve().parent.parent / "Models-NoD-v2"
 MODEL_VERSION = "Skills V2 (Rim% & Mid%) + Legacy Models"
+POSITIONS = ("PG", "SG", "SF", "PF", "C")
 
 STAT_TOOLTIPS = {
     "OPM+": "Legacy offensive plus-minus prediction.",
@@ -188,16 +189,10 @@ def _legacy_non_shooting_stats(player_df: pd.DataFrame, position: str) -> dict:
     return predicted
 
 
-def givePlayerStats(player_html_link, position, from_file=False):
+def _predict_stats_for_position(player_df: pd.DataFrame, position: str) -> dict:
     position = str(position or "").strip().upper()
-    if position not in {"PG", "SG", "SF", "PF", "C"}:
+    if position not in POSITIONS:
         raise ValueError(f"Unsupported position: {position!r}")
-
-    player, playerID = flask_get_player_info(player_html_link, from_file)
-    player_name = player["Name"]
-    player = dict(player)
-    player.pop("Name", None)
-    player_df = pd.DataFrame([player])
 
     predicted_player_stats: dict[str, dict] = {}
 
@@ -213,4 +208,31 @@ def givePlayerStats(player_html_link, position, from_file=False):
         )
 
     predicted_player_stats.update(_legacy_non_shooting_stats(player_df, position))
-    return player_name, predicted_player_stats, playerID
+    return predicted_player_stats
+
+
+def givePlayerStats(player_html_link, position, from_file=False):
+    position = str(position or "").strip().upper()
+    if position not in POSITIONS:
+        raise ValueError(f"Unsupported position: {position!r}")
+
+    player, playerID = flask_get_player_info(player_html_link, from_file)
+    player_name = player["Name"]
+    player = dict(player)
+    player.pop("Name", None)
+    player_df = pd.DataFrame([player])
+    return player_name, _predict_stats_for_position(player_df, position), playerID
+
+
+def givePlayerStatsAllPositions(player_html_link, from_file=False):
+    """Return predictions for all five positions for one uploaded player."""
+    player, playerID = flask_get_player_info(player_html_link, from_file)
+    player_name = player["Name"]
+    player = dict(player)
+    player.pop("Name", None)
+    player_df = pd.DataFrame([player])
+    positions_stats = {
+        position: _predict_stats_for_position(player_df, position)
+        for position in POSITIONS
+    }
+    return player_name, positions_stats, playerID
