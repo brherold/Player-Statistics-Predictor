@@ -254,29 +254,31 @@
         left: 10px;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        max-width: 300px; 
+        align-items: stretch;
+        width: 150px;
         z-index: 999;
+        pointer-events: none;
     }
 
     .gradient-labels {
         display: flex;
         justify-content: space-between;
         width: 100%;
-        margin-bottom: 4px;
+        margin-bottom: 3px;
     }
 
     .gradient-label-left,
     .gradient-label-right {
-        font-size: 0.75em;
+        font-size: 0.72em;
+        line-height: 1;
         color: var(--fg-muted);
     }
 
     .gradient-bar {
         width: 100%;
-        height: 10px;
-        border-radius: 5px;
-        background-image: linear-gradient(to right, rgb(255, 50, 50),  rgb(100, 100, 100), rgb(100, 100, 100), rgb(0, 255, 150)    );
+        height: 8px;
+        border-radius: 4px;
+        background-image: linear-gradient(to right, rgb(255, 50, 50) 0%, rgb(70, 70, 75) 50%, rgb(0, 200, 100) 100%);
     }
 
     .team-table-wrapper {
@@ -295,6 +297,31 @@
         border-collapse: separate;
         border-spacing: 0 8px;
         table-layout: auto;        
+    }
+
+    .era-notice {
+      position: fixed;
+      bottom: 10px;
+      right: 10px;
+      max-width: min(190px, calc(100vw - 170px));
+      box-sizing: border-box;
+      padding: 4px 8px;
+      font-size: 0.68em;
+      font-weight: 600;
+      line-height: 1.3;
+      text-align: right;
+      color: #ffd58a;
+      background: #33280f;
+      border: 1px solid rgba(255, 180, 60, 0.45);
+      border-radius: 6px;
+      z-index: 998;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="light"] .era-notice {
+      color: #7a4b00;
+      background: #fff6e5;
+      border-color: #e2b35a;
     }
 
 
@@ -329,6 +356,13 @@
 
     <h1><a href="https://onlinecollegebasketball.org/statistics/{{ team_id }}/{{ season }}/{{ suffix }}" target="_blank">{{header_text}}</a></h1>
 
+    {% if season >= era_start_season %}
+      <div class="era-notice" role="note"
+           title="Shot-mix percentiles for 2055+ use the new shot-distribution baseline for 2P%, 3PAr, FTr, O2P%, O3P%, OeFG%, and team fgPITP% due to the 2055 patch.">
+        2055+ shot-mix percentiles use the new post-patch baseline
+      </div>
+    {% endif %}
+
     <!-- TEAM STATS -->
     <div class="table-container team-table-wrapper">
       <table class="stats-table">
@@ -341,7 +375,7 @@
             <th title="Defensive Rating: Points Allowed per 100 possessions">DRtg</th>
             <th title="Net Rating: Point Differential per 100 possessions">NetRtg</th>
             <th title="Effective Field Goal Percentage: Adjusted for 3-point shots">eFG%</th>
-            <th title="Points in the Paint Percentage: Share of total points scored in the paint">PITP%</th>
+            <th title="Points in the Paint as a share of field-goal points: PITP / (PTS - FT_M)">fgPITP%</th>
             <th title="Two-Point Field Goal Percentage">2P%</th>
             <th title="Three-Point Attempt Rate: Share of field goal attempts from three">3PAr</th>            
             <th title="Three-Point Field Goal Percentage">3P%</th>
@@ -382,8 +416,12 @@
               </td>
 
               <td>
-                {{ "%.3f"|format(team_stats["PITP_P"]["value"])|replace("0.", ".") }}
-                <div class="percentile" style="color: {{ team_stats["PITP_P"]["color"] }};">{{ team_stats["PITP_P"]["percentile"] }}</div>
+                {% if team_stats["fgPITP_P"]["value"] == "-" %}
+                  -
+                {% else %}
+                  {{ "%.3f"|format(team_stats["fgPITP_P"]["value"])|replace("0.", ".") }}
+                  <div class="percentile" style="color: {{ team_stats["fgPITP_P"]["color"] }};">{{ team_stats["fgPITP_P"]["percentile"] }}</div>
+                {% endif %}
               </td>
 
               <td>
@@ -452,8 +490,11 @@
               </td>
 
               <td>
-                {{ "%.3f"|format(opp_stats["PITP_P"]["value"])|replace("0.", ".") }}
-                <div class="percentile" style="color: {{ opp_stats["PITP_P"]["color"] }};">{{ opp_stats["PITP_P"]["percentile"] }}</div>
+                {% if opp_stats["fgPITP_P"]["value"] == "-" %}
+                  -
+                {% else %}
+                  {{ "%.3f"|format(opp_stats["fgPITP_P"]["value"])|replace("0.", ".") }}
+                {% endif %}
               </td>
 
               <td>
@@ -463,7 +504,6 @@
 
               <td>
                 {{ "%.3f"|format(opp_stats["ThreePAr"]["value"])|replace("0.", ".") }}
-                <div class="percentile" style="color: {{ opp_stats["ThreePAr"]["color"] }};">{{ opp_stats["ThreePAr"]["percentile"] }}</div>
               </td>
 
               <td>
@@ -479,7 +519,6 @@
 
               <td>
                 {{ "%.3f"|format(opp_stats["FT_P"]["value"])|replace("0.", ".") }}
-                <div class="percentile" style="color: {{ opp_stats["FT_P"]["color"] }};">{{ opp_stats["FT_P"]["percentile"] }}</div>
               </td>
 
               <td>

@@ -1,6 +1,16 @@
 import pandas as pd
 from collections import defaultdict
 
+# The 2055 season changed the game's shot distributions. Percentiles for the
+# shot-mix stats below use a 2055+ baseline, while all other stats keep using
+# the historical 2050-2053 baseline so their sample sizes are preserved.
+SHOT_DISTRIBUTION_ERA_START_SEASON = 2055
+ERA_PLAYER_STATS = ("_2P_P", "_3PAr", "FTr", "O_2P_P", "O_3P_P", "O_eFG_P")
+ERA_TEAM_STATS = ("PITP%", "fgPITP%", "_2P_P", "_3PAr")
+ERA_PLAYER_MIN_GP = 30
+ERA_PLAYER_MIN_MIN = 8
+ERA_TEAM_MIN_GP = 30
+
 
 #Player Stat Distributions (no pRAPM)
 def build_stat_player_distributions(
@@ -138,7 +148,8 @@ print(player_distributions['pRAPM'])
 #Team Stat Distributions 
 def build_stat_team_distributions(
     csv_path,
-    stats
+    stats,
+    min_gp=None
 ):
     """
     Builds stat distributions by (position, stat).
@@ -149,11 +160,17 @@ def build_stat_team_distributions(
 
     df = pd.read_csv(csv_path)
 
+    if min_gp is not None and "GP" in df.columns:
+        df = df[df["GP"] >= min_gp]
+
     # Basic eligibility filtering
     if "Pace" not in df.columns and "FG_A" in df.columns and "Off" in df.columns and "TO" in df.columns and "FT_A" in df.columns:
         df["Pace"] = df["FG_A"] - df["Off"] + df["TO"] + 0.48 * df["FT_A"]
     if "PITP%" not in df.columns and "PITP" in df.columns and "PTS" in df.columns:
-        df["PITP%"] = (df["PITP"] / df["PTS"]).round(3)
+        df["PITP%"] = (df["PITP"] / df["PTS"].where(df["PTS"] != 0)).round(3)
+    if "fgPITP%" not in df.columns and "PITP" in df.columns and "PTS" in df.columns and "FT_M" in df.columns:
+        fg_pts = df["PTS"] - df["FT_M"]
+        df["fgPITP%"] = (df["PITP"] / fg_pts.where(fg_pts != 0)).round(3)
 
     distributions = defaultdict(list)
 

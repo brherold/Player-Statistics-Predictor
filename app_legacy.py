@@ -103,7 +103,8 @@ def home():
                         team_stats= team_stats,
                         opp_stats = opp_stats,
                         player_stats=player_stats,
-                        epm_to_rgb=epm_to_rgb
+                        epm_to_rgb=epm_to_rgb,
+                        era_start_season=SHOT_DISTRIBUTION_ERA_START_SEASON
                     )
             else:
                 return render_template("error.html", error="Please provide a URL or upload a file")

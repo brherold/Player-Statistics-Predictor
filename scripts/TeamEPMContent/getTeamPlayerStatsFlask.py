@@ -12,6 +12,8 @@ import numpy as np
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, "..", ".."))
 CACHE_FILE = os.path.join(PROJECT_ROOT, "models", "cached_distributions.joblib")
+ERA_PLAYER_CSV = os.path.join(PROJECT_ROOT, "DataCSVS", "2055plus-player_avg.csv")
+ERA_TEAM_CSV = os.path.join(PROJECT_ROOT, "DataCSVS", "2055plus-team_avg.csv")
 
 LOCAL_PLAYER_BRAPM_CSV = os.path.join(PROJECT_ROOT, "DataCSVS", "player_features_with_brapm.csv")
 if os.path.exists(LOCAL_PLAYER_BRAPM_CSV):
@@ -34,24 +36,56 @@ if not os.path.exists(team_df):
 
 team_column_stats = [
     'eFG_P', 'FT_P', '_2P_P', '_3P_P', 'Pace', '_3PAr', 'FTr', 'TO_P', 'ORB_P', 'DRB_P', 
-    'PITP%', 'ORtg', 'NetRtg'
+    'PITP%', 'fgPITP%', 'ORtg', 'NetRtg'
 ]
+
+BASE_PLAYER_DISTRIBUTIONS = None
+BASE_TEAM_DISTRIBUTIONS = None
+ERA_PLAYER_DISTRIBUTIONS = None
+ERA_TEAM_DISTRIBUTIONS = None
 
 if os.path.exists(CACHE_FILE):
     _cached_bundle = joblib.load(CACHE_FILE)
-    player_distributions = _cached_bundle["player"]
-    team_distributions = _cached_bundle["team"]
+    BASE_PLAYER_DISTRIBUTIONS = _cached_bundle["player"]
+    BASE_TEAM_DISTRIBUTIONS = _cached_bundle["team"]
+    ERA_PLAYER_DISTRIBUTIONS = _cached_bundle.get("era_player", {})
+    ERA_TEAM_DISTRIBUTIONS = _cached_bundle.get("era_team", {})
 else:
-    player_distributions = build_stat_player_distributions(
+    BASE_PLAYER_DISTRIBUTIONS = build_stat_player_distributions(
         csv_path=player_df,
         stats=player_column_stats,
         min_gp=30,
         min_min=8
     )
-    team_distributions = build_stat_team_distributions(
+    BASE_TEAM_DISTRIBUTIONS = build_stat_team_distributions(
         csv_path=team_df,
         stats=team_column_stats
     )
+
+if not ERA_PLAYER_DISTRIBUTIONS:
+    ERA_PLAYER_DISTRIBUTIONS = build_stat_player_distributions(
+        csv_path=ERA_PLAYER_CSV,
+        stats=list(ERA_PLAYER_STATS),
+        min_gp=ERA_PLAYER_MIN_GP,
+        min_min=ERA_PLAYER_MIN_MIN
+    )
+
+if not ERA_TEAM_DISTRIBUTIONS:
+    ERA_TEAM_DISTRIBUTIONS = build_stat_team_distributions(
+        csv_path=ERA_TEAM_CSV,
+        stats=list(ERA_TEAM_STATS),
+        min_gp=ERA_TEAM_MIN_GP
+    )
+
+
+def distributions_for_season(season):
+    """Use 2055+ shot-mix distributions for 2055+ seasons; keep the historical baseline otherwise."""
+    if season >= SHOT_DISTRIBUTION_ERA_START_SEASON:
+        return (
+            {**BASE_PLAYER_DISTRIBUTIONS, **ERA_PLAYER_DISTRIBUTIONS},
+            {**BASE_TEAM_DISTRIBUTIONS, **ERA_TEAM_DISTRIBUTIONS},
+        )
+    return BASE_PLAYER_DISTRIBUTIONS, BASE_TEAM_DISTRIBUTIONS
 
 def get_percentile(value, sorted_values):
     if len(sorted_values) == 0:
@@ -131,6 +165,7 @@ def get_team_player_stats(team_stat_html):
     team_id = int(record_hrefs[0].split("/")[-1])
     
     season = int(header_text.split(" ")[0])
+    player_distributions, team_distributions = distributions_for_season(season)
     #'''
 
     
@@ -278,6 +313,8 @@ def get_team_player_stats(team_stat_html):
     '''
     team_eFG_P = float((team_FG_M + .5 * team_3P_M) / team_FG_A) if team_FG_A != 0 else "-"
     team_PITP_P = float(round(team_PITP / team_PTS,3))
+    team_fg_pts = team_PTS - team_FT_M
+    team_fgPITP_P = float(round(team_PITP / team_fg_pts, 3)) if team_fg_pts != 0 else "-"
     team_2P_P = float(round(team_2P_M / team_2P_A,3))
     team_3PAr = float(round(team_3P_A / team_FG_A,3))
     team_3P_P = float(round(team_3P_M / team_3P_A,3))
@@ -288,6 +325,8 @@ def get_team_player_stats(team_stat_html):
 
     opp_eFG_P = float((opp_FG_M + .5 * opp_3P_M) / opp_FG_A) if opp_FG_A != 0 else "-"
     opp_PITP_P = float(round(opp_PITP / opp_PTS,3))
+    opp_fg_pts = opp_PTS - opp_FT_M
+    opp_fgPITP_P = float(round(opp_PITP / opp_fg_pts, 3)) if opp_fg_pts != 0 else "-"
     opp_2P_P = float(round(opp_2P_M / opp_2P_A,3))
     opp_3PAr = float(round(opp_3P_A / opp_FG_A,3))
     opp_3P_P = float(round(opp_3P_M / opp_3P_A,3))
@@ -309,6 +348,8 @@ def get_team_player_stats(team_stat_html):
     
     team_stats["eFG_P"] =  {"value": team_eFG_P ,"percentile": get_percentile(team_eFG_P, team_distributions["eFG_P"]),"color": percentile_to_rgb(get_percentile(team_eFG_P, team_distributions["eFG_P"]))}
     team_stats["PITP_P"] = {"value": team_PITP_P ,"percentile": get_percentile(team_PITP_P, team_distributions["PITP%"]),"color": percentile_to_rgb(get_percentile(team_PITP_P, team_distributions["PITP%"]))}
+    team_fgpitp_pct = get_percentile(team_fgPITP_P, team_distributions["fgPITP%"]) if team_fgPITP_P != "-" else 0
+    team_stats["fgPITP_P"] = {"value": team_fgPITP_P, "percentile": team_fgpitp_pct, "color": percentile_to_rgb(team_fgpitp_pct)}
     team_stats["Two_P"] = {"value": team_2P_P ,"percentile": get_percentile(team_2P_P, team_distributions["_2P_P"]),"color": percentile_to_rgb(get_percentile(team_2P_P, team_distributions["_2P_P"]))}
     team_stats["ThreePAr"] = {"value": team_3PAr ,"percentile": get_percentile(team_3PAr, team_distributions["_3PAr"]),"color": percentile_to_rgb(get_percentile(team_3PAr, team_distributions["_3PAr"]))}
     team_stats["Three_P"] = {"value": team_3P_P ,"percentile": get_percentile(team_3P_P, team_distributions["_3P_P"]),"color": percentile_to_rgb(get_percentile(team_3P_P, team_distributions["_3P_P"]))}
@@ -339,6 +380,13 @@ def get_team_player_stats(team_stat_html):
         "value": opp_PITP_P,
         "percentile": lower_is_better(get_percentile(opp_PITP_P, team_distributions["PITP%"])),
         "color": percentile_to_rgb(50)
+    }
+
+    opp_fgpitp_pct = lower_is_better(get_percentile(opp_fgPITP_P, team_distributions["fgPITP%"])) if opp_fgPITP_P != "-" else 0
+    opp_stats["fgPITP_P"] = {
+        "value": opp_fgPITP_P,
+        "percentile": opp_fgpitp_pct,
+        "color": percentile_to_rgb(opp_fgpitp_pct)
     }
 
     opp_stats["Two_P"] = {
