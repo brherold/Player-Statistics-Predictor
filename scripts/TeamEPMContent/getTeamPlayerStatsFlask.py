@@ -102,6 +102,10 @@ def shotdist_distributions_for_season(season):
     }
 
 
+SHOTDIST_LOW_SAMPLE_FGA = 100
+SHOTDIST_VERY_LOW_SAMPLE_FGA = 50
+
+
 def shotdist_stat_entry(value, distribution, invert_percentile=False):
     if value is None or not np.isfinite(value) or not distribution:
         return {"value": "-", "percentile": "", "color": "inherit"}
@@ -110,6 +114,28 @@ def shotdist_stat_entry(value, distribution, invert_percentile=False):
     if invert_percentile:
         pct = lower_is_better(pct)
     return {"value": rounded, "percentile": pct, "color": percentile_to_rgb(pct)}
+
+
+def shotdist_sample_warning(season_fga):
+    """Return a low-sample warning level for RimAR/MidAR based on season FGA."""
+    try:
+        fga = float(season_fga)
+    except (TypeError, ValueError):
+        return None
+    if not np.isfinite(fga) or fga >= SHOTDIST_LOW_SAMPLE_FGA:
+        return None
+    display_fga = f"{int(fga * 10) / 10:g}"
+    if fga < SHOTDIST_VERY_LOW_SAMPLE_FGA:
+        return {
+            "level": "severe",
+            "marker": "!!",
+            "title": f"Very low sample: {display_fga} season FGA (<{SHOTDIST_VERY_LOW_SAMPLE_FGA}). RimAR/MidAR predictions are unreliable.",
+        }
+    return {
+        "level": "warning",
+        "marker": "!",
+        "title": f"Low sample: {display_fga} season FGA (<{SHOTDIST_LOW_SAMPLE_FGA}). RimAR/MidAR predictions may be unreliable.",
+    }
 
 
 def distributions_for_season(season):
@@ -841,6 +867,19 @@ def get_team_player_stats(team_stat_html):
             shotdist_player = shotdist_predictions["players"].get(int(player_id))
         if shotdist_player is None:
             shotdist_player = shotdist_predictions["players"].get(player_name, {})
+        has_shotdist_prediction = (
+            shotdist_player.get("RimAR") is not None
+            or shotdist_player.get("MidAR") is not None
+        )
+        season_fga = shotdist_player.get("FGA_season")
+        if season_fga is None:
+            try:
+                season_fga = float(player_FG_A) * float(player_GP)
+            except (TypeError, ValueError):
+                season_fga = None
+        player_dic["ShotDistWarning"] = (
+            shotdist_sample_warning(season_fga) if has_shotdist_prediction else None
+        )
         player_dic["RimAR"] = weighted_stat_entry(
             shotdist_player.get("RimAR"),
             "RimAR",

@@ -534,6 +534,7 @@ def compute_player_features(players, team_total, opp_total):
             "G": g,
             "Min": mn,
             "FGA": fga,
+            "FGA_season": fga_t,
             "3PAr": tpar,
             "qualifying": (
                 np.isfinite(g) and np.isfinite(mn) and np.isfinite(fga)
@@ -700,6 +701,7 @@ def predict_shotdist_for_page(html_input, model_path=None):
             "MidAR": round(float(row["pred_MidAR"]), 4) if pd.notna(row["pred_MidAR"]) else None,
             "3PAr": round(float(row["pred_3PAr"]), 4) if pd.notna(row["pred_3PAr"]) else None,
             "Pos": row["Pos"],
+            "FGA_season": round(float(row["FGA_season"]), 1) if pd.notna(row.get("FGA_season")) else None,
             "qualifying": bool(row["qualifying"]),
         }
         if pd.notna(row["player_id"]):

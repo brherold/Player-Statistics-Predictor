@@ -167,6 +167,54 @@
       white-space: nowrap;
     }
 
+    #playerTable td.shotdist-cell {
+      position: relative;
+    }
+
+    .shotdist-warning {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 10px;
+      height: 10px;
+      padding: 0 2px;
+      box-sizing: border-box;
+      border: 1px solid currentColor;
+      border-radius: 5px;
+      font-size: 0.58em;
+      font-weight: bold;
+      line-height: 1;
+      cursor: help;
+      z-index: 1;
+    }
+
+    .shotdist-warning.warning {
+      color: #ffd58a;
+      background: #33280f;
+      border-color: rgba(255, 180, 60, 0.45);
+    }
+
+    .shotdist-warning.severe {
+      color: #ffb3b3;
+      background: #3a1212;
+      border-color: rgba(255, 90, 90, 0.55);
+    }
+
+    html[data-theme="light"] .shotdist-warning.warning {
+      color: #7a4b00;
+      background: #fff6e5;
+      border-color: #e2b35a;
+    }
+
+    html[data-theme="light"] .shotdist-warning.severe {
+      color: #8f1111;
+      background: #ffe8e8;
+      border-color: #e38b8b;
+    }
+
     td {
       border: none;
       background: transparent;
@@ -739,13 +787,13 @@
                 <div class="percentile" style="color: {{ player.Two_P.color }};">{{ player.Two_P.percentile }}</div>
               </td>
 
-              <td>
-                <div>{{ "-" if player.RimAR.value in ["-", None, ""] else "%.3f"|format(player.RimAR.value|float)|replace("0.", ".") }}</div>
+              <td class="shotdist-cell">
+                <div>{{ "-" if player.RimAR.value in ["-", None, ""] else "%.3f"|format(player.RimAR.value|float)|replace("0.", ".") }}{% if player.ShotDistWarning %}<span class="shotdist-warning {{ player.ShotDistWarning.level }}" title="{{ player.ShotDistWarning.title }}" aria-label="{{ player.ShotDistWarning.title }}">{{ player.ShotDistWarning.marker }}</span>{% endif %}</div>
                 <div class="percentile" style="color: {{ player.RimAR.color }};">{{ player.RimAR.percentile }}</div>
               </td>
 
-              <td>
-                <div>{{ "-" if player.MidAR.value in ["-", None, ""] else "%.3f"|format(player.MidAR.value|float)|replace("0.", ".") }}</div>
+              <td class="shotdist-cell">
+                <div>{{ "-" if player.MidAR.value in ["-", None, ""] else "%.3f"|format(player.MidAR.value|float)|replace("0.", ".") }}{% if player.ShotDistWarning %}<span class="shotdist-warning {{ player.ShotDistWarning.level }}" title="{{ player.ShotDistWarning.title }}" aria-label="{{ player.ShotDistWarning.title }}">{{ player.ShotDistWarning.marker }}</span>{% endif %}</div>
                 <div class="percentile" style="color: {{ player.MidAR.color }};">{{ player.MidAR.percentile }}</div>
               </td>
               
