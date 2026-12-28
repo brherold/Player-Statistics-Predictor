@@ -199,7 +199,6 @@ def _team_advanced_row(team, opponent, side):
     blk_pct = _div(s["BLK"] * 100, opp_two_a)
 
     distances = team.get("shot_distance") or {}
-    dunk = team.get("dunk") or [0, 0]
     rim = distances.get("0-6") or [0, 0]
     mid = distances.get("7-20") or [0, 0]
     ofg_m, ofg_a = s.get("OFG") or [0, 0]
@@ -221,7 +220,6 @@ def _team_advanced_row(team, opponent, side):
         "to_pct": _fmt_pct1(to_pct),
         "stl_pct": _fmt_pct1(stl_pct),
         "blk_pct": _fmt_pct1(blk_pct),
-        "dunk": _fmt_ma(dunk),
         "rim": _fmt_ma(rim),
         "mid": _fmt_ma(mid),
         "two_p": _fmt_ma([two_m, two_a]),
@@ -289,7 +287,6 @@ def _player_advanced_row(player, team, opponent, opponent_poss):
     ts = _div(s["PTS"], 2 * (fga + FT_COEFF * fta))
 
     distances = player.get("shot_distance") or {}
-    dunk = player.get("dunk") or [0, 0]
     rim = distances.get("0-6") or [0, 0]
     mid = distances.get("7-20") or [0, 0]
 
@@ -314,7 +311,6 @@ def _player_advanced_row(player, team, opponent, opponent_poss):
         "to_pct": _fmt_pct0_value(tov_pct),
         "stl_pct": _fmt_pct0_value(stl_pct),
         "blk_pct": _fmt_pct0_value(blk_pct),
-        "dunk": _fmt_ma(dunk),
         "rim": _fmt_ma(rim),
         "mid": _fmt_ma(mid),
         "two_p": _fmt_ma([two_m, two_a]),
@@ -420,31 +416,30 @@ def _format_game_date(date_int):
 
 
 ADVANCED_COLUMNS = [
-    {"key": "position", "label": "POS", "title": "Player position"},
-    {"key": "min", "label": "MIN"},
-    {"key": "usg", "label": "USG", "title": "Usage percentage"},
-    {"key": "drv", "label": "DRV", "title": "Drives (successful-attempts)"},
-    {"key": "dunk", "label": "DUNK", "title": "Dunk makes-attempts"},
-    {"key": "rim", "label": "RIM", "title": "Rim makes-attempts (0-6 feet)"},
-    {"key": "mid", "label": "MID", "title": "Mid-range makes-attempts (7-20 feet)"},
-    {"key": "two_p", "label": "2PT", "title": "Two-point field goals"},
-    {"key": "three_p", "label": "3PT", "title": "Three-point field goals"},
-    {"key": "ft", "label": "FT", "title": "Free throws"},
-    {"key": "ts", "label": "TS%", "title": "True shooting percentage: PTS / (2 * (FGA + 0.475 * FTA))"},
-    {"key": "pts", "label": "PTS", "title": "Points"},
-    {"key": "off", "label": "Off", "title": "Offensive rebounds"},
-    {"key": "reb", "label": "Reb", "title": "Total rebounds"},
-    {"key": "ast", "label": "AST", "title": "Assists"},
-    {"key": "stl", "label": "STL", "title": "Steals"},
-    {"key": "blk", "label": "BLK", "title": "Blocks"},
-    {"key": "o2p", "label": "O2P", "title": "Opponent two-point field goals (made-attempts)"},
-    {"key": "o3p", "label": "O3P", "title": "Opponent three-point field goals (made-attempts)"},
-    {"key": "to", "label": "TO", "title": "Turnovers"},
-    {"key": "pf", "label": "PF", "title": "Personal fouls"},
-    {"key": "fd", "label": "FD", "title": "Fouls drawn"},
-    {"key": "epm", "label": "EPM", "title": "Estimated Plus-Minus from the EPM box-score model (EPM_Model)"},
-    {"key": "opm", "label": "OPM", "title": "Offensive Plus-Minus from the EPM box-score model"},
-    {"key": "dpm", "label": "DPM", "title": "Defensive Plus-Minus from the EPM box-score model"},
+    {"key": "position", "label": "POS", "title": "Player position", "width": "3.2%"},
+    {"key": "min", "label": "MIN", "width": "3.0%"},
+    {"key": "usg", "label": "USG", "title": "Usage percentage", "width": "3.4%"},
+    {"key": "drv", "label": "DRV", "title": "Drives (successful-attempts)", "width": "4.4%"},
+    {"key": "rim", "label": "RIM", "title": "Rim makes-attempts (0-6 feet)", "width": "4.4%"},
+    {"key": "mid", "label": "MID", "title": "Mid-range makes-attempts (7-20 feet)", "width": "4.4%"},
+    {"key": "two_p", "label": "2PT", "title": "Two-point field goals", "width": "4.4%"},
+    {"key": "three_p", "label": "3PT", "title": "Three-point field goals", "width": "4.4%"},
+    {"key": "ft", "label": "FT", "title": "Free throws", "width": "4.0%"},
+    {"key": "ts", "label": "TS%", "title": "True shooting percentage: PTS / (2 * (FGA + 0.475 * FTA))", "width": "3.8%"},
+    {"key": "pts", "label": "PTS", "title": "Points", "width": "3.2%"},
+    {"key": "off", "label": "Off", "title": "Offensive rebounds", "width": "3.0%"},
+    {"key": "reb", "label": "Reb", "title": "Total rebounds", "width": "3.0%"},
+    {"key": "ast", "label": "AST", "title": "Assists", "width": "3.0%"},
+    {"key": "stl", "label": "STL", "title": "Steals", "width": "3.0%"},
+    {"key": "blk", "label": "BLK", "title": "Blocks", "width": "3.0%"},
+    {"key": "o2p", "label": "O2P", "title": "Opponent two-point field goals (made-attempts)", "width": "4.4%"},
+    {"key": "o3p", "label": "O3P", "title": "Opponent three-point field goals (made-attempts)", "width": "4.4%"},
+    {"key": "to", "label": "TO", "title": "Turnovers", "width": "3.0%"},
+    {"key": "pf", "label": "PF", "title": "Personal fouls", "width": "3.0%"},
+    {"key": "fd", "label": "FD", "title": "Fouls drawn", "width": "3.0%"},
+    {"key": "epm", "label": "EPM", "title": "Estimated Plus-Minus from the EPM box-score model (EPM_Model)", "width": "4.2%"},
+    {"key": "opm", "label": "OPM", "title": "Offensive Plus-Minus from the EPM box-score model", "width": "4.2%"},
+    {"key": "dpm", "label": "DPM", "title": "Defensive Plus-Minus from the EPM box-score model", "width": "4.2%"},
 ]
 
 
@@ -524,7 +519,6 @@ def _team_percentage_row(team):
 
     row = {col["key"]: "" for col in ADVANCED_COLUMNS}
     row["name"] = "Percentages"
-    row["dunk"] = pct(team.get("dunk"))
     row["rim"] = pct(distances.get("0-6"))
     row["mid"] = pct(distances.get("7-20"))
     row["two_p"] = pct([fgm - tpm, fga - tpa])

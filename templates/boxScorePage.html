@@ -220,7 +220,7 @@
       width: 100%;
       min-width: 1400px;
       border-collapse: collapse;
-      table-layout: auto;
+      table-layout: fixed;
       font-size: 14px;
     }
 
@@ -271,7 +271,8 @@
       font-weight: 600;
       color: var(--name-fg);
       padding-left: 10px;
-      min-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     td.player-name a {
@@ -416,6 +417,12 @@
     <div class="table-card">
       <div class="table-scroll">
         <table class="adv">
+          <colgroup>
+            <col style="width: 12.0%">
+            {% for col in advanced_columns %}
+              <col style="width: {{ col.width }}">
+            {% endfor %}
+          </colgroup>
           <thead>
             <tr class="team-header">
               <th colspan="{{ 1 + advanced_columns|length }}">{{ team_name }}</th>
@@ -467,6 +474,18 @@
     <div class="table-card">
       <div class="table-scroll">
         <table class="adv defense">
+          <colgroup>
+            <col style="width: 22%">
+            <col style="width: 8%">
+            <col style="width: 9%">
+            <col style="width: 10%">
+            <col style="width: 10%">
+            <col style="width: 8.2%">
+            <col style="width: 8.2%">
+            <col style="width: 8.2%">
+            <col style="width: 8.2%">
+            <col style="width: 8.2%">
+          </colgroup>
           <thead>
             <tr class="team-header">
               <th colspan="10">{{ team_name }}</th>
