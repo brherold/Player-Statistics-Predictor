@@ -162,6 +162,11 @@
       transform: scale(1.002);
     }
 
+    .pos-multi {
+      font-size: 0.8em;
+      white-space: nowrap;
+    }
+
     td {
       border: none;
       background: transparent;
@@ -245,6 +250,10 @@
       font-size: 0.75em;      
       font-weight: bold;
       color: var(--percentile-color); 
+    }
+
+    .percentile:empty {
+      display: none;
     }
 
 
@@ -356,10 +365,10 @@
 
     <h1><a href="https://onlinecollegebasketball.org/statistics/{{ team_id }}/{{ season }}/{{ suffix }}" target="_blank">{{header_text}}</a></h1>
 
-    {% if season >= era_start_season %}
+    {% if season < era_start_season %}
       <div class="era-notice" role="note"
-           title="Shot-mix percentiles for 2055+ use the new shot-distribution baseline for 2P%, 3PAr, FTr, O2P%, O3P%, OeFG%, and team fgPITP% due to the 2055 patch.">
-        2055+ shot-mix percentiles use the new post-patch baseline
+           title="Shot-mix percentiles for 2054 and earlier use the pre-patch baseline for 2P%, 3PAr, FTr, O2P%, O3P%, OeFG%, team fgPITP%, and RimAR/MidAR.">
+        2054 and earlier shot-mix percentiles use the pre-patch baseline
       </div>
     {% endif %}
 
@@ -372,18 +381,20 @@
             <th>GP</th>
             <th>Pace</th>
             <th title="Offensive Rating: Points Scored per 100 possessions">ORtg</th>
-            <th title="Defensive Rating: Points Allowed per 100 possessions">DRtg</th>
+            <th title="Defensive Rating: Points Allowed per 100 possessions (lower is better)">DRtg</th>
             <th title="Net Rating: Point Differential per 100 possessions">NetRtg</th>
             <th title="Effective Field Goal Percentage: Adjusted for 3-point shots">eFG%</th>
             <th title="Points in the Paint as a share of field-goal points: PITP / (PTS - FT_M)">fgPITP%</th>
             <th title="Two-Point Field Goal Percentage">2P%</th>
+            <th title="Rim Attempt Rate: Predicted share of field goal attempts taken at the rim (0-6ft)">RimAR</th>
+            <th title="Mid Attempt Rate: Predicted share of field goal attempts taken from mid-range (7-3PT) (lower is better)">MidAR</th>
             <th title="Three-Point Attempt Rate: Share of field goal attempts from three">3PAr</th>            
             <th title="Three-Point Field Goal Percentage">3P%</th>
             <th title="Free Throw Rate: Free throw attempts per field goal attempt">FTr</th>
             <th title="Free Throw Percentage">FT%</th>
             <th title="Offensive Rebound Percentage: Share of available offensive rebounds secured">ORB%</th>
             <th title="Defensive Rebound Percentage: Share of available defensive rebounds secured">DRB%</th>
-            <th title="Turnover Percentage: Turnovers per 100 possessions">TO%</th>
+            <th title="Turnover Percentage: Turnovers per 100 possessions (lower is better)">TOV%</th>
           </tr>
         </thead>
           <tbody>
@@ -427,6 +438,24 @@
               <td>
                 {{ "%.3f"|format(team_stats["Two_P"]["value"])|replace("0.", ".") }}
                 <div class="percentile" style="color: {{ team_stats["Two_P"]["color"] }};">{{ team_stats["Two_P"]["percentile"] }}</div>
+              </td>
+
+              <td>
+                {% if team_stats["RimAR"]["value"] == "-" %}
+                  -
+                {% else %}
+                  {{ "%.3f"|format(team_stats["RimAR"]["value"])|replace("0.", ".") }}
+                  <div class="percentile" style="color: {{ team_stats["RimAR"]["color"] }};">{{ team_stats["RimAR"]["percentile"] }}</div>
+                {% endif %}
+              </td>
+
+              <td>
+                {% if team_stats["MidAR"]["value"] == "-" %}
+                  -
+                {% else %}
+                  {{ "%.3f"|format(team_stats["MidAR"]["value"])|replace("0.", ".") }}
+                  <div class="percentile" style="color: {{ team_stats["MidAR"]["color"] }};">{{ team_stats["MidAR"]["percentile"] }}</div>
+                {% endif %}
               </td>
 
               <td>
@@ -502,6 +531,10 @@
                 <div class="percentile" style="color: {{ opp_stats["Two_P"]["color"] }};">{{ opp_stats["Two_P"]["percentile"] }}</div>
               </td>
 
+              <td></td>
+
+              <td></td>
+
               <td>
                 {{ "%.3f"|format(opp_stats["ThreePAr"]["value"])|replace("0.", ".") }}
               </td>
@@ -552,11 +585,11 @@
             <th class="sortable" onclick="sortTable(2)">GS</th>
             <th class="sortable" onclick="sortTable(3)">GP</th>
             <th class="sortable" onclick="sortTable(4)">Min</th>
-            <th class="sortable" onclick="sortTable(5)" title="Offensive Box-RAPM (sORAPM): An estimate of a player's offensive impact per 100 possessions above league average (possession-shrunk).">Off</th>
+            <th class="sortable" onclick="sortTable(5)" title="Offensive Box-RAPM: An estimate of a player's offensive impact per 100 possessions above league average (possession-shrunk).">Off</th>
 
-            <th class="sortable" onclick="sortTable(6)" title="Defensive Box-RAPM (sDRAPM): An estimate of a player's defensive impact per 100 possessions above league average (possession-shrunk).">Def</th>
+            <th class="sortable" onclick="sortTable(6)" title="Defensive Box-RAPM: An estimate of a player's defensive impact per 100 possessions above league average (possession-shrunk).">Def</th>
 
-            <th class="sortable" onclick="sortTable(7)" title="Box-RAPM (sRAPM): An estimate of a player's overall impact per 100 possessions above league average (possession-shrunk).">bRAPM</th>
+            <th class="sortable" onclick="sortTable(7)" title="Box-RAPM: An estimate of a player's overall impact per 100 possessions above league average (possession-shrunk).">bRAPM</th>
 
             <th class="sortable" onclick="sortTable(8)" title="Value Over Replacement Player (VORP): An estimate of a player's total accumulated impact above replacement level, calculated from bRAPM, minutes per game, and games played.">VORP</th>
             
@@ -572,76 +605,86 @@
             </th>            
 
             <th class="sortable" onclick="sortTable(12)"
+                title="Rim Attempt Rate: Predicted share of field goal attempts taken at the rim (0-6ft)">
+                RimAR
+            </th>
+
+            <th class="sortable" onclick="sortTable(13)"
+                title="Mid Attempt Rate: Predicted share of field goal attempts taken from mid-range (7-3PT) (lower is better)">
+                MidAR
+            </th>
+
+            <th class="sortable" onclick="sortTable(14)"
                 title="Three-Point Attempt Rate: The percentage of a player’s field goal attempts that come from three-point range.">
                 3PAr
             </th>
 
-            <th class="sortable" onclick="sortTable(13)"
+            <th class="sortable" onclick="sortTable(15)"
                 title="Three-Point Field Goal Percentage">
                 3P%
             </th>
 
-            <th class="sortable" onclick="sortTable(14)"
+            <th class="sortable" onclick="sortTable(16)"
                 title="Free Throw Rate: The number of free throw attempts per field goal attempt.">
                 FTr
             </th>
 
-            <th class="sortable" onclick="sortTable(15)"
+            <th class="sortable" onclick="sortTable(17)"
                 title="Free Throw Percentage">
                 FT%
             </th>
 
-            <th class="sortable" onclick="sortTable(16)"
+            <th class="sortable" onclick="sortTable(18)"
                 title="Offensive Rebound Percentage: The percentage of available offensive rebounds a player grabs while on the floor.">
                 ORB%
             </th>
 
-            <th class="sortable" onclick="sortTable(17)"
+            <th class="sortable" onclick="sortTable(19)"
                 title="Defensive Rebound Percentage: The percentage of available defensive rebounds a player grabs while on the floor.">
                 DRB%
             </th>
 
-            <th class="sortable" onclick="sortTable(18)"
+            <th class="sortable" onclick="sortTable(20)"
                 title="Total Rebound Percentage: The percentage of available rebounds a player grabs while on the floor.">
                 TRB%
             </th>            
 
-            <th class="sortable" onclick="sortTable(19)"
+            <th class="sortable" onclick="sortTable(21)"
                 title="Assist Percentage: The percentage of teammate field goals a player assisted while on the floor.">
                 AST%
             </th>
           
-            <th class="sortable" onclick="sortTable(20)"
-                title="Turnover Percentage: The percentage of a player’s possessions that end in a turnover.">
+            <th class="sortable" onclick="sortTable(22)"
+                title="Turnover Percentage: The percentage of a player’s possessions that end in a turnover (lower is better).">
                 TOV%
             </th>
 
-            <th class="sortable" onclick="sortTable(21)"
+            <th class="sortable" onclick="sortTable(23)"
                 title="Steal Percentage: The percentage of opponent possessions that end in a steal by the player while on the floor.">
                 STL%
             </th>
 
-            <th class="sortable" onclick="sortTable(22)"
+            <th class="sortable" onclick="sortTable(24)"
                 title="Block Percentage: The percentage of opponent two-point field goal attempts blocked by the player while on the floor.">
                 BLK%
             </th>  
 
-            <th class="sortable" onclick="sortTable(23)"
-                title="Personal Fouls per 56 Possessions: The number of personal fouls committed per 56 possessions.">
+            <th class="sortable" onclick="sortTable(25)"
+                title="Personal Fouls per 56 Possessions: The number of personal fouls committed per 56 possessions (lower is better).">
                 PF/56
             </th>
 
-            <th class="sortable" onclick="sortTable(24)"
-                title="Opponent Two-Point Percentage: The two-point field goal percentage allowed by the player.">
+            <th class="sortable" onclick="sortTable(26)"
+                title="Opponent Two-Point Percentage: The two-point field goal percentage allowed by the player (lower is better).">
                 O2P%
             </th>
 
-            <th class="sortable" onclick="sortTable(25)"
-                title="Opponent Three-Point Percentage: The three-point field goal percentage allowed by the player.">
+            <th class="sortable" onclick="sortTable(27)"
+                title="Opponent Three-Point Percentage: The three-point field goal percentage allowed by the player (lower is better).">
                 O3P%
             </th>
 
-            <th class="sortable" onclick="sortTable(26)"
+            <th class="sortable" onclick="sortTable(28)"
                 title="Usage Percentage: The percentage of team plays used by a player while on the floor.">
                 USG%
             </th>
@@ -653,7 +696,13 @@
             {% for player in player_stats %}
             <tr>
               <td><a href="https://onlinecollegebasketball.org/player/{{ player.playerID }}/{{ suffix }}" target="_blank">{{ player.Name }}</a></td>
-              <td>{{ player.Position }}</td>
+              <td>
+                {% if player.PositionDisplay and player.PositionDisplay != player.Position %}
+                  <span class="pos-multi">{{ player.PositionDisplay }}</span>
+                {% else %}
+                  {{ player.Position }}
+                {% endif %}
+              </td>
               <td>{{ player.GS }}</td>
               <td>{{ player.GP }}</td>
               <td>{{ player.Min }}</td>
@@ -688,6 +737,16 @@
               <td>
                 <div>{{ "-" if player.Two_P.value in ["-", None, ""] else "%.3f"|format(player.Two_P.value|float)|replace("0.", ".") }}</div>
                 <div class="percentile" style="color: {{ player.Two_P.color }};">{{ player.Two_P.percentile }}</div>
+              </td>
+
+              <td>
+                <div>{{ "-" if player.RimAR.value in ["-", None, ""] else "%.3f"|format(player.RimAR.value|float)|replace("0.", ".") }}</div>
+                <div class="percentile" style="color: {{ player.RimAR.color }};">{{ player.RimAR.percentile }}</div>
+              </td>
+
+              <td>
+                <div>{{ "-" if player.MidAR.value in ["-", None, ""] else "%.3f"|format(player.MidAR.value|float)|replace("0.", ".") }}</div>
+                <div class="percentile" style="color: {{ player.MidAR.color }};">{{ player.MidAR.percentile }}</div>
               </td>
               
               <td>

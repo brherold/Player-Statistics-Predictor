@@ -7,6 +7,11 @@ import requests
 from .predictbRAPM import predict_team_shrunk_brapm_dict, predict_brapm_dict
 from tabulate import tabulate
 from .StatDistributionGetter import *
+from .shotdistPredictorV1 import (
+    build_shotdist_distributions,
+    predict_shotdist_for_page,
+    SHOTDIST_DATA_DIR,
+)
 import numpy as np
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -43,6 +48,7 @@ BASE_PLAYER_DISTRIBUTIONS = None
 BASE_TEAM_DISTRIBUTIONS = None
 ERA_PLAYER_DISTRIBUTIONS = None
 ERA_TEAM_DISTRIBUTIONS = None
+SHOTDIST_DISTRIBUTIONS = {}
 
 if os.path.exists(CACHE_FILE):
     _cached_bundle = joblib.load(CACHE_FILE)
@@ -50,6 +56,7 @@ if os.path.exists(CACHE_FILE):
     BASE_TEAM_DISTRIBUTIONS = _cached_bundle["team"]
     ERA_PLAYER_DISTRIBUTIONS = _cached_bundle.get("era_player", {})
     ERA_TEAM_DISTRIBUTIONS = _cached_bundle.get("era_team", {})
+    SHOTDIST_DISTRIBUTIONS = _cached_bundle.get("shotdist", {})
 else:
     BASE_PLAYER_DISTRIBUTIONS = build_stat_player_distributions(
         csv_path=player_df,
@@ -76,6 +83,33 @@ if not ERA_TEAM_DISTRIBUTIONS:
         stats=list(ERA_TEAM_STATS),
         min_gp=ERA_TEAM_MIN_GP
     )
+
+if not SHOTDIST_DISTRIBUTIONS and os.path.isdir(SHOTDIST_DATA_DIR):
+    SHOTDIST_DISTRIBUTIONS = build_shotdist_distributions()
+
+
+def shotdist_distributions_for_season(season):
+    if not SHOTDIST_DISTRIBUTIONS:
+        return {"team": {}, "player": {}}
+    if season >= SHOT_DISTRIBUTION_ERA_START_SEASON:
+        return {
+            "team": SHOTDIST_DISTRIBUTIONS.get("era_team", {}),
+            "player": SHOTDIST_DISTRIBUTIONS.get("era_player", {}),
+        }
+    return {
+        "team": SHOTDIST_DISTRIBUTIONS.get("team", {}),
+        "player": SHOTDIST_DISTRIBUTIONS.get("player", {}),
+    }
+
+
+def shotdist_stat_entry(value, distribution, invert_percentile=False):
+    if value is None or not np.isfinite(value) or not distribution:
+        return {"value": "-", "percentile": "", "color": "inherit"}
+    rounded = round(float(value), 3)
+    pct = get_percentile(float(value), distribution)
+    if invert_percentile:
+        pct = lower_is_better(pct)
+    return {"value": rounded, "percentile": pct, "color": percentile_to_rgb(pct)}
 
 
 def distributions_for_season(season):
@@ -143,6 +177,79 @@ def vorp_to_rgb(vorp, min_val=-1.0, mid_val=1.2, max_val=6.0):
 def lower_is_better(percentile):
     return 100 - percentile
 
+POSITION_KEYS = ("PG", "SG", "SF", "PF", "C")
+MULTI_POSITION_MIN_SHARE = 0.25
+
+
+def weighted_percentile(value, stat_keys, distributions, position_weights):
+    """Percentile against a position-minute-weighted mixture of positional distributions."""
+    try:
+        numeric = float(value)
+    except (TypeError, ValueError):
+        return np.nan
+    if not np.isfinite(numeric):
+        return np.nan
+    if isinstance(stat_keys, str):
+        stat_keys = (stat_keys,)
+
+    total_weight = 0.0
+    weighted_pct = 0.0
+    for position in POSITION_KEYS:
+        try:
+            weight = float(position_weights.get(position, 0.0))
+        except (TypeError, ValueError):
+            continue
+        if not np.isfinite(weight) or weight <= 0:
+            continue
+
+        values = None
+        for stat_key in stat_keys:
+            candidate = distributions.get((position, stat_key))
+            if candidate:
+                values = candidate
+                break
+        if not values:
+            # Global distributions (not position-split), e.g. FT_P and _3P_P.
+            for stat_key in stat_keys:
+                candidate = distributions.get(stat_key)
+                if candidate:
+                    values = candidate
+                    break
+        if not values:
+            continue
+
+        weighted_pct += weight * get_percentile(numeric, values)
+        total_weight += weight
+
+    if total_weight <= 0:
+        return np.nan
+    return int(round(min(max(weighted_pct / total_weight, 0), 100)))
+
+
+def weighted_stat_entry(
+    value,
+    stat_keys,
+    distributions,
+    position_weights,
+    invert_percentile=False,
+    round_value=False,
+):
+    try:
+        numeric = float(value)
+    except (TypeError, ValueError):
+        return {"value": "-", "percentile": "", "color": "inherit"}
+    if not np.isfinite(numeric):
+        return {"value": "-", "percentile": "", "color": "inherit"}
+
+    pct = weighted_percentile(numeric, stat_keys, distributions, position_weights)
+    if not np.isfinite(pct):
+        shown_value = round(numeric, 3) if round_value else value
+        return {"value": shown_value, "percentile": "", "color": "inherit"}
+    if invert_percentile:
+        pct = lower_is_better(pct)
+    shown_value = round(numeric, 3) if round_value else value
+    return {"value": shown_value, "percentile": pct, "color": percentile_to_rgb(pct)}
+
 #EPM COefficient to team WP (Winning Percentage) is .0484 (.05) (r2 = 0.8706  and NetRtg  coeff = 3.8604 r2= .9469
 #Player Earned Wins (over replacement level player) = (VORP * .0484 * (Team Games Played))/5
 
@@ -166,6 +273,8 @@ def get_team_player_stats(team_stat_html):
     
     season = int(header_text.split(" ")[0])
     player_distributions, team_distributions = distributions_for_season(season)
+    shotdist_distributions = shotdist_distributions_for_season(season)
+    shotdist_predictions = predict_shotdist_for_page(soup)
     #'''
 
     
@@ -351,6 +460,15 @@ def get_team_player_stats(team_stat_html):
     team_fgpitp_pct = get_percentile(team_fgPITP_P, team_distributions["fgPITP%"]) if team_fgPITP_P != "-" else 0
     team_stats["fgPITP_P"] = {"value": team_fgPITP_P, "percentile": team_fgpitp_pct, "color": percentile_to_rgb(team_fgpitp_pct)}
     team_stats["Two_P"] = {"value": team_2P_P ,"percentile": get_percentile(team_2P_P, team_distributions["_2P_P"]),"color": percentile_to_rgb(get_percentile(team_2P_P, team_distributions["_2P_P"]))}
+    team_stats["RimAR"] = shotdist_stat_entry(
+        shotdist_predictions["team"]["RimAR"],
+        shotdist_distributions["team"].get("RimAR", []),
+    )
+    team_stats["MidAR"] = shotdist_stat_entry(
+        shotdist_predictions["team"]["MidAR"],
+        shotdist_distributions["team"].get("MidAR", []),
+        invert_percentile=True,
+    )
     team_stats["ThreePAr"] = {"value": team_3PAr ,"percentile": get_percentile(team_3PAr, team_distributions["_3PAr"]),"color": percentile_to_rgb(get_percentile(team_3PAr, team_distributions["_3PAr"]))}
     team_stats["Three_P"] = {"value": team_3P_P ,"percentile": get_percentile(team_3P_P, team_distributions["_3P_P"]),"color": percentile_to_rgb(get_percentile(team_3P_P, team_distributions["_3P_P"]))}
     team_stats["FTr"] = {"value": team_FTr ,"percentile": get_percentile(team_FTr, team_distributions["FTr"]),"color": percentile_to_rgb(get_percentile(team_FTr, team_distributions["FTr"]))}
@@ -617,6 +735,20 @@ def get_team_player_stats(team_stat_html):
         }
 
         max_Position = max(weights, key=weights.get)
+        if sum(weights.values()) <= 0:
+            weights[max_Position] = 1.0
+
+        total_position_weight = sum(weights.values())
+        position_shares = {pos: w / total_position_weight for pos, w in weights.items()}
+        ranked_positions = sorted(position_shares.items(), key=lambda item: item[1], reverse=True)
+        display_positions = [ranked_positions[0][0]]
+        for pos, share in ranked_positions[1:]:
+            if share >= MULTI_POSITION_MIN_SHARE:
+                display_positions.append(pos)
+                break
+        # If every position is below the cutoff, still show the two most-used.
+        if len(display_positions) == 1 and ranked_positions[0][1] < MULTI_POSITION_MIN_SHARE and len(ranked_positions) > 1:
+            display_positions.append(ranked_positions[1][0])
 
         # Get shrunk bRAPM predictions for player
         pid_int = int(player_id) if player_id and str(player_id).isdigit() else None
@@ -659,25 +791,22 @@ def get_team_player_stats(team_stat_html):
         player_PTS_per56 = round(float(player_PTS / player_Poss) * 56,1)
         player_PF_per56 = round(float(player_PF / player_Poss) * 56, 1) if player_Poss != 0 else 0.0
 
-        # Percentiles for shrunk bRAPM stats
-        sorapm_dist = player_distributions.get((max_Position, "sORAPM")) or player_distributions.get((max_Position, "bORAPM"), [])
-        sdrapm_dist = player_distributions.get((max_Position, "sDRAPM")) or player_distributions.get((max_Position, "bDRAPM"), [])
-        srapm_dist = player_distributions.get((max_Position, "sRAPM")) or player_distributions.get((max_Position, "bRAPM"), [])
-
-        sorapm_pct = get_percentile(player_sORAPM, sorapm_dist)
-        sdrapm_pct = get_percentile(player_sDRAPM, sdrapm_dist)
-        srapm_pct = get_percentile(player_sRAPM, srapm_dist)
+        # Position-weighted percentiles for multi-position players.
+        sorapm_entry = weighted_stat_entry(player_sORAPM, ("sORAPM", "bORAPM"), player_distributions, weights)
+        sdrapm_entry = weighted_stat_entry(player_sDRAPM, ("sDRAPM", "bDRAPM"), player_distributions, weights)
+        srapm_entry = weighted_stat_entry(player_sRAPM, ("sRAPM", "bRAPM"), player_distributions, weights)
 
         player_dic = {}   
         player_dic["Name"] = player_name
         player_dic["playerID"] = player_id
         player_dic["Position"] = max_Position
+        player_dic["PositionDisplay"] = "/".join(display_positions)
         player_dic["GS"] = player_GS
         player_dic["GP"] = player_GP
         player_dic["Min"] = player_Min
-        player_dic["Off"] = {"value": player_sORAPM, "percentile": sorapm_pct, "color": percentile_to_rgb(sorapm_pct)}
-        player_dic["Def"] = {"value": player_sDRAPM, "percentile": sdrapm_pct, "color": percentile_to_rgb(sdrapm_pct)}
-        player_dic["bRAPM"] = {"value": player_sRAPM, "percentile": srapm_pct, "color": percentile_to_rgb(srapm_pct)}
+        player_dic["Off"] = sorapm_entry
+        player_dic["Def"] = sdrapm_entry
+        player_dic["bRAPM"] = srapm_entry
         player_dic["VORP"] = {"value": player_VORP, "color": vorp_to_rgb(player_VORP)}
         player_dic["sORAPM"] = player_dic["Off"]
         player_dic["sDRAPM"] = player_dic["Def"]
@@ -687,32 +816,46 @@ def get_team_player_stats(team_stat_html):
         player_dic["OPM"] = player_dic["Off"]
         player_dic["DPM"] = player_dic["Def"]
         player_dic["EPM"] = player_dic["bRAPM"]
-        player_dic["PTS_per56"] = {"value": player_PTS_per56 ,"percentile": get_percentile(player_PTS_per56, player_distributions[(max_Position, "PTS")]),"color": percentile_to_rgb(get_percentile(player_PTS_per56, player_distributions[(max_Position, "PTS")]))}
-        player_dic["PF_per56"] = {"value": player_PF_per56, "percentile": lower_is_better(get_percentile(player_PF_per56, player_distributions[(max_Position, "PF_per_56")])), "color": percentile_to_rgb(lower_is_better(get_percentile(player_PF_per56, player_distributions[(max_Position, "PF_per_56")])))}
-        player_dic["TS"] = {"value": player_TS ,"percentile": get_percentile(player_TS, player_distributions[(max_Position, "TS")]),"color": percentile_to_rgb(get_percentile(player_TS, player_distributions[(max_Position, "TS")]))}
-        
-        player_dic["Two_P"] = {"value": player_2P_P ,"percentile": get_percentile(player_2P_P, player_distributions[(max_Position, "_2P_P")]),"color": percentile_to_rgb(get_percentile(player_2P_P, player_distributions[(max_Position, "_2P_P")]))}
-        player_dic["ThreePAr"] = {"value": player_3PAr ,"percentile": get_percentile(player_3PAr, player_distributions[(max_Position, "_3PAr")]),"color": percentile_to_rgb(get_percentile(player_3PAr, player_distributions[(max_Position, "_3PAr")]))}
-        player_dic["Three_P"] = {"value": player_3P_P ,"percentile": get_percentile(player_3P_P, player_distributions['_3P_P']),"color": percentile_to_rgb(get_percentile(player_3P_P, player_distributions["_3P_P"]))}
-       
-        player_dic["FTr"] = {"value": player_FTr ,"percentile": get_percentile(player_FTr, player_distributions[(max_Position, "FTr")]),"color": percentile_to_rgb(get_percentile(player_FTr, player_distributions[(max_Position, "FTr")]))}
-        player_dic["FT_P"] = {"value": player_FT_P ,"percentile": get_percentile(player_FT_P, player_distributions["FT_P"]),"color": percentile_to_rgb(get_percentile(player_FT_P, player_distributions["FT_P"]))}
-        
-        player_dic["ORB_P"] = {"value": player_ORB_P ,"percentile": get_percentile(player_ORB_P, player_distributions[(max_Position, "ORB_P")]),"color": percentile_to_rgb(get_percentile(player_ORB_P, player_distributions[(max_Position, "ORB_P")]))}
-        player_dic["DRB_P"] = {"value": player_DRB_P ,"percentile": get_percentile(player_DRB_P, player_distributions[(max_Position, "DRB_P")]),"color": percentile_to_rgb(get_percentile(player_DRB_P, player_distributions[(max_Position, "DRB_P")]))}
-        player_dic["TRB_P"] = {"value": player_TRB_P ,"percentile": get_percentile(player_TRB_P, player_distributions[(max_Position, "TRB_P")]),"color": percentile_to_rgb(get_percentile(player_TRB_P, player_distributions[(max_Position, "TRB_P")]))}
-        player_dic["AST_P"] = {"value": player_AST_P ,"percentile": get_percentile(player_AST_P, player_distributions[(max_Position, "AST_P")]),"color": percentile_to_rgb(get_percentile(player_AST_P, player_distributions[(max_Position, "AST_P")]))}
-        player_dic["TO_P"] = {"value": player_TO_P ,"percentile": lower_is_better(get_percentile(player_TO_P, player_distributions[(max_Position, "TO_P")])),"color": percentile_to_rgb(lower_is_better(get_percentile(player_TO_P, player_distributions[(max_Position, "TO_P")])))}
-        player_dic["STL_P"] = {"value": player_STL_P ,"percentile": get_percentile(player_STL_P, player_distributions[(max_Position, "STL_P")]),"color": percentile_to_rgb(get_percentile(player_STL_P, player_distributions[(max_Position, "STL_P")]))}
-        player_dic["BLK_P"] = {"value": player_BLK_P ,"percentile": get_percentile(player_BLK_P, player_distributions[(max_Position, "BLK_P")]),"color": percentile_to_rgb(get_percentile(player_BLK_P, player_distributions[(max_Position, "BLK_P")]))}
-        player_dic["O_eFG_P"] = {"value": player_O_eFG ,"percentile": lower_is_better(get_percentile(player_O_eFG, player_distributions[(max_Position, "O_eFG_P")])),"color": percentile_to_rgb(lower_is_better(get_percentile(player_O_eFG, player_distributions[(max_Position, "O_eFG_P")])))}
-        o2p_pct = lower_is_better(get_percentile(player_O_2P_P, player_distributions.get((max_Position, "O_2P_P"), [])))
-        o3p_pct = lower_is_better(get_percentile(player_O_3P_P, player_distributions.get((max_Position, "O_3P_P"), [])))
-        player_dic["O_2P_P"] = {"value": player_O_2P_P, "percentile": o2p_pct, "color": percentile_to_rgb(o2p_pct)}
-        player_dic["O_3P_P"] = {"value": player_O_3P_P, "percentile": o3p_pct, "color": percentile_to_rgb(o3p_pct)}
-        player_dic["USG_P"] = {"value": player_USG_P ,"percentile": get_percentile(player_USG_P, player_distributions[(max_Position, "USG_P")]),"color": percentile_to_rgb(get_percentile(player_USG_P, player_distributions[(max_Position, "USG_P")]))}
+        player_dic["PTS_per56"] = weighted_stat_entry(player_PTS_per56, "PTS", player_distributions, weights)
+        player_dic["PF_per56"] = weighted_stat_entry(player_PF_per56, "PF_per_56", player_distributions, weights, invert_percentile=True)
+        player_dic["TS"] = weighted_stat_entry(player_TS, "TS", player_distributions, weights)
+        player_dic["Two_P"] = weighted_stat_entry(player_2P_P, "_2P_P", player_distributions, weights)
+        player_dic["ThreePAr"] = weighted_stat_entry(player_3PAr, "_3PAr", player_distributions, weights)
+        player_dic["Three_P"] = weighted_stat_entry(player_3P_P, "_3P_P", player_distributions, weights)
+        player_dic["FTr"] = weighted_stat_entry(player_FTr, "FTr", player_distributions, weights)
+        player_dic["FT_P"] = weighted_stat_entry(player_FT_P, "FT_P", player_distributions, weights)
+        player_dic["ORB_P"] = weighted_stat_entry(player_ORB_P, "ORB_P", player_distributions, weights)
+        player_dic["DRB_P"] = weighted_stat_entry(player_DRB_P, "DRB_P", player_distributions, weights)
+        player_dic["TRB_P"] = weighted_stat_entry(player_TRB_P, "TRB_P", player_distributions, weights)
+        player_dic["AST_P"] = weighted_stat_entry(player_AST_P, "AST_P", player_distributions, weights)
+        player_dic["TO_P"] = weighted_stat_entry(player_TO_P, "TO_P", player_distributions, weights, invert_percentile=True)
+        player_dic["STL_P"] = weighted_stat_entry(player_STL_P, "STL_P", player_distributions, weights)
+        player_dic["BLK_P"] = weighted_stat_entry(player_BLK_P, "BLK_P", player_distributions, weights)
+        player_dic["O_eFG_P"] = weighted_stat_entry(player_O_eFG, "O_eFG_P", player_distributions, weights, invert_percentile=True)
+        player_dic["O_2P_P"] = weighted_stat_entry(player_O_2P_P, "O_2P_P", player_distributions, weights, invert_percentile=True)
+        player_dic["O_3P_P"] = weighted_stat_entry(player_O_3P_P, "O_3P_P", player_distributions, weights, invert_percentile=True)
+        player_dic["USG_P"] = weighted_stat_entry(player_USG_P, "USG_P", player_distributions, weights)
 
-
+        shotdist_player = None
+        if str(player_id).isdigit():
+            shotdist_player = shotdist_predictions["players"].get(int(player_id))
+        if shotdist_player is None:
+            shotdist_player = shotdist_predictions["players"].get(player_name, {})
+        player_dic["RimAR"] = weighted_stat_entry(
+            shotdist_player.get("RimAR"),
+            "RimAR",
+            shotdist_distributions["player"],
+            weights,
+            round_value=True,
+        )
+        player_dic["MidAR"] = weighted_stat_entry(
+            shotdist_player.get("MidAR"),
+            "MidAR",
+            shotdist_distributions["player"],
+            weights,
+            invert_percentile=True,
+            round_value=True,
+        )
 
         player_stats_result.append(player_dic)
         
